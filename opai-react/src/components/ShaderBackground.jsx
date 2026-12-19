@@ -1,120 +1,187 @@
 import { useEffect, useRef } from 'react';
 
-/* Full-window animated background for the landing page.
-   One fixed canvas covers the whole viewport (not a box inside the hero), sits behind every section,
-   and keeps running while you scroll. Pauses when the tab is hidden; draws a single still frame
-   if the visitor prefers reduced motion. Falls back silently to the plain cream page if WebGL is missing. */
+const VS = `
+attribute vec2 a_position;
+void main() {
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}
+`;
 
-const VS = `attribute vec2 a_position;
-void main(){ gl_Position = vec4(a_position, 0.0, 1.0); }`;
-
-const FS = `precision highp float;
+const FS = `
+precision mediump float;
 uniform float u_time;
 uniform vec2 u_resolution;
 uniform vec2 u_mouse;
+uniform float u_dark;
 
-vec3 mod289(vec3 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
-vec2 mod289(vec2 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
-vec3 permute(vec3 x){ return mod289(((x*34.0)+1.0)*x); }
-
-float snoise(vec2 v){
-  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
-  vec2 i  = floor(v + dot(v, C.yy));
-  vec2 x0 = v - i + dot(i, C.xx);
-  vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-  vec4 x12 = x0.xyxy + C.xxzz;
-  x12.xy -= i1;
-  i = mod289(i);
-  vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
-  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
-  m = m*m; m = m*m;
-  vec3 x = 2.0 * fract(p * C.www) - 1.0;
-  vec3 h = abs(x) - 0.5;
-  vec3 ox = floor(x + 0.5);
-  vec3 a0 = x - ox;
-  m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
-  vec3 g;
-  g.x  = a0.x * x0.x + h.x * x0.y;
-  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-  return 130.0 * dot(m, g);
+float hash21(vec2 p) {
+  p = fract(p * vec2(234.34, 435.345));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y);
 }
 
-void main(){
-  vec2 uv = gl_FragCoord.xy / u_resolution.xy;
-  vec2 mouse = u_mouse / u_resolution.xy;
-  float t = u_time * 0.25;
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
 
-  vec3 baseBg    = vec3(0.985, 0.980, 0.970);
-  vec3 warmAmber = vec3(0.98, 0.85, 0.65);
-  vec3 deepPeach = vec3(0.96, 0.70, 0.45);
-  vec3 softSky   = vec3(0.90, 0.94, 0.98);
-  vec3 sageTint  = vec3(0.92, 0.95, 0.91);
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+  for (int i = 0; i < 4; i++) {
+    v += a * vnoise(p);
+    p = rot * p * 2.02 + vec2(17.3, 9.2);
+    a *= 0.5;
+  }
+  return v;
+}
 
-  vec2 p = uv * 2.0 - 1.0;
-  p.x *= u_resolution.x / u_resolution.y;
+void main() {
+  vec2 res = max(u_resolution, vec2(1.0));
+  vec2 uv = gl_FragCoord.xy / res;
+  float aspect = res.x / res.y;
+  vec2 p = vec2(uv.x * aspect, uv.y) * 1.15;
 
-  float n1 = snoise(vec2(p.x * 0.8 + t * 0.3, p.y * 0.8 - t * 0.2));
-  float n2 = snoise(vec2(p.x * 1.2 - t * 0.25, p.y * 1.2 + t * 0.35 + n1 * 0.5));
+  vec2 m = (u_mouse / res - 0.5) * 0.20;
+  float t = u_time * 0.035;
 
-  vec2 amberCenter = vec2(0.15 + sin(t * 0.5) * 0.08, 0.75 + cos(t * 0.4) * 0.08);
-  float amberGlow = smoothstep(0.85, 0.1, length(uv - amberCenter) + n2 * 0.15);
+  // Domain-warped currents so the sheet breathes without AI glow blobs.
+  vec2 q = vec2(
+    fbm(p + vec2(t * 0.65, t * 0.40) + m),
+    fbm(p + vec2(5.2, 1.3) - vec2(t * 0.50, -t * 0.55) - m * 0.65)
+  );
+  vec2 r = vec2(
+    fbm(p + 1.75 * q + vec2(1.7, 9.2) + t * 0.22),
+    fbm(p + 1.75 * q + vec2(8.3, 2.8) - t * 0.18)
+  );
+  float field = clamp(fbm(p + 1.35 * r), 0.0, 1.0);
 
-  vec2 skyCenter = vec2(0.88 + cos(t * 0.45) * 0.06, 0.82 + sin(t * 0.35) * 0.06);
-  float skyGlow = smoothstep(0.75, 0.1, length(uv - skyCenter) + n1 * 0.12);
+  // Contour bleed: soft editorial wash along the folded noise band.
+  float band = exp(-pow((field - 0.52) * 5.2, 2.0));
 
-  float mouseGlow = smoothstep(0.5, 0.05, length(uv - mouse)) * 0.25;
+  // LIGHT MODE: warm rag stock + subtle amber marker echo (no muddy brown, no whiteout).
+  vec3 l_base  = vec3(0.835, 0.805, 0.758); // warm cotton shadow
+  vec3 l_mid   = vec3(0.928, 0.912, 0.885); // OPAI paper ground
+  vec3 l_high  = vec3(0.978, 0.972, 0.960); // soft lift
+  vec3 l_bleed = vec3(0.965, 0.855, 0.685); // echoes the "personal" highlight
 
-  vec3 color = baseBg;
-  color = mix(color, warmAmber, amberGlow * 0.75);
-  color = mix(color, deepPeach, pow(amberGlow, 2.5) * 0.6);
-  color = mix(color, softSky, skyGlow * 0.45);
-  color = mix(color, sageTint, clamp(n2 * 0.2, 0.0, 0.2));
-  color += deepPeach * mouseGlow;
+  vec3 lightCol = mix(l_base, l_mid, smoothstep(0.22, 0.54, field));
+  lightCol = mix(lightCol, l_high, smoothstep(0.54, 0.86, field));
+  lightCol = mix(lightCol, l_bleed, band * 0.26);
 
-  float grain = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.02;
-  color += grain;
-  gl_FragColor = vec4(color, 1.0);
-}`;
+  // DARK MODE: charcoal-espresso stock + muted amber-ochre contour bleed.
+  vec3 d_base  = vec3(0.052, 0.050, 0.048); // deep ink ground
+  vec3 d_mid   = vec3(0.105, 0.100, 0.094); // warm charcoal sheet
+  vec3 d_high  = vec3(0.165, 0.155, 0.142); // lifted graphite
+  vec3 d_bleed = vec3(0.320, 0.225, 0.125); // muted amber-gold bleed
+
+  vec3 darkCol = mix(d_base, d_mid, smoothstep(0.22, 0.54, field));
+  darkCol = mix(darkCol, d_high, smoothstep(0.54, 0.86, field));
+  darkCol = mix(darkCol, d_bleed, band * 0.24);
+
+  vec3 col = mix(lightCol, darkCol, u_dark);
+
+  // Crisp dry tooth so it reads like print stock, not flat CSS.
+  float tooth = (hash21(gl_FragCoord.xy * 1.1) - 0.5) * mix(0.032, 0.024, u_dark);
+  gl_FragColor = vec4(clamp(col + tooth, 0.0, 1.0), 1.0);
+}
+`;
+
+const detectDark = () =>
+  document.documentElement.classList.contains('dark') ||
+  document.documentElement.getAttribute('data-theme') === 'dark' ||
+  window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 export default function ShaderBackground() {
   const ref = useRef(null);
 
   useEffect(() => {
+    const style = document.createElement('style');
+    style.setAttribute('data-shader-bg', '');
+    style.textContent =
+      'html{background:#EDE9E0;}html.dark,html[data-theme="dark"]{background:#0D0C0B;}@media(prefers-color-scheme:dark){html{background:#0D0C0B;}}body,#root{background:transparent !important;}';
+    document.head.appendChild(style);
+
     const canvas = ref.current;
-    if (!canvas) return undefined;
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
-    if (!gl) return undefined;
+    if (!canvas) return () => style.remove();
+
+    let raf = 0;
+    let running = false;
+    let program = null;
+    let uTime = null;
+    let uRes = null;
+    let uMouse = null;
+    let uDark = null;
+    let w = 1;
+    let h = 1;
+    let lost = false;
+    let darkTarget = detectDark() ? 1 : 0;
+    let darkVal = darkTarget;
+
+    const SCALE = 0.5;
+    const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const gl = canvas.getContext('webgl', {
+      antialias: false,
+      alpha: false,
+      powerPreference: 'default',
+      preserveDrawingBuffer: true,
+    });
+    if (!gl) return () => style.remove();
 
     const compile = (type, src) => {
       const s = gl.createShader(type);
+      if (!s) return null;
       gl.shaderSource(s, src);
       gl.compileShader(s);
-      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.warn('ShaderBackground compile error:', gl.getShaderInfoLog(s), 'glError:', gl.getError());
+        gl.deleteShader(s);
+        return null;
+      }
+      return s;
     };
-    const vs = compile(gl.VERTEX_SHADER, VS);
-    const fs = compile(gl.FRAGMENT_SHADER, FS);
-    if (!vs || !fs) return undefined;
-    const prog = gl.createProgram();
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return undefined;
-    gl.useProgram(prog);
 
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const pos = gl.getAttribLocation(prog, 'a_position');
-    gl.enableVertexAttribArray(pos);
-    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
-    const uTime = gl.getUniformLocation(prog, 'u_time');
-    const uRes = gl.getUniformLocation(prog, 'u_resolution');
-    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+    const initPipeline = () => {
+      const vs = compile(gl.VERTEX_SHADER, VS);
+      const fs = compile(gl.FRAGMENT_SHADER, FS);
+      if (!vs || !fs) return false;
 
-    /* Soft gradient: half resolution is invisible and keeps phones cool. */
-    const SCALE = 0.5;
-    const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-    let w = 1, h = 1, raf = 0, running = false;
+      const prog = gl.createProgram();
+      if (!prog) return false;
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.warn('ShaderBackground link error:', gl.getProgramInfoLog(prog), 'glError:', gl.getError());
+        return false;
+      }
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      gl.useProgram(prog);
+      const pos = gl.getAttribLocation(prog, 'a_position');
+      gl.enableVertexAttribArray(pos);
+      gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+
+      program = prog;
+      uTime = gl.getUniformLocation(prog, 'u_time');
+      uRes = gl.getUniformLocation(prog, 'u_resolution');
+      uMouse = gl.getUniformLocation(prog, 'u_mouse');
+      uDark = gl.getUniformLocation(prog, 'u_dark');
+      return true;
+    };
 
     const size = () => {
       w = Math.max(2, Math.round(window.innerWidth * SCALE));
@@ -125,37 +192,93 @@ export default function ShaderBackground() {
     };
 
     const draw = (ms) => {
-      mouse.x += (mouse.tx - mouse.x) * 0.06;
-      mouse.y += (mouse.ty - mouse.y) * 0.06;
+      if (lost || !program || gl.isContextLost()) return;
+      mouse.x += (mouse.tx - mouse.x) * 0.03;
+      mouse.y += (mouse.ty - mouse.y) * 0.03;
+      darkVal += (darkTarget - darkVal) * 0.08;
+      gl.useProgram(program);
       gl.uniform1f(uTime, ms * 0.001);
       gl.uniform2f(uRes, w, h);
       gl.uniform2f(uMouse, mouse.x * w, mouse.y * h);
+      gl.uniform1f(uDark, darkVal);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
-    const loop = (ms) => { draw(ms); raf = requestAnimationFrame(loop); };
-    const start = () => { if (!running) { running = true; raf = requestAnimationFrame(loop); } };
-    const stop = () => { running = false; cancelAnimationFrame(raf); };
 
+    const loop = (ms) => {
+      draw(ms);
+      raf = requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (!running && !lost) {
+        running = true;
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+
+    const syncTheme = () => {
+      darkTarget = detectDark() ? 1 : 0;
+      if (!running) draw(performance.now());
+    };
+
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme'],
+    });
+
+    const onContextLost = (e) => {
+      e.preventDefault();
+      lost = true;
+      stop();
+    };
+    const onContextRestored = () => {
+      lost = false;
+      size();
+      if (initPipeline()) {
+        if (reduce) draw(4000);
+        else start();
+      }
+    };
     const onMove = (e) => {
       mouse.tx = e.clientX / window.innerWidth;
       mouse.ty = 1 - e.clientY / window.innerHeight;
     };
-    const onResize = () => { size(); if (!running) draw(performance.now()); };
-    const onVis = () => { if (document.hidden) stop(); else if (!reduce) start(); };
+    const onResize = () => {
+      size();
+      if (!running) draw(performance.now());
+    };
+    const onVis = () => {
+      if (document.hidden) stop();
+      else if (!reduce) start();
+    };
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    size();
-    if (reduce) draw(4000); else start();
-
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+    canvas.addEventListener('webglcontextrestored', onContextRestored, false);
+    mq.addEventListener('change', syncTheme);
     window.addEventListener('resize', onResize);
     window.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('visibilitychange', onVis);
+
+    size();
+    if (initPipeline()) {
+      if (reduce) draw(4000);
+      else start();
+    }
+
     return () => {
       stop();
+      observer.disconnect();
+      mq.removeEventListener('change', syncTheme);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('mousemove', onMove);
       document.removeEventListener('visibilitychange', onVis);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      style.remove();
     };
   }, []);
 
@@ -163,7 +286,15 @@ export default function ShaderBackground() {
     <canvas
       ref={ref}
       aria-hidden="true"
-      style={{ position: 'fixed', inset: 0, width: '100vw', height: '100vh', display: 'block', zIndex: -1, pointerEvents: 'none' }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        width: '100vw',
+        height: '100vh',
+        display: 'block',
+        zIndex: -1,
+        pointerEvents: 'none',
+      }}
     />
   );
 }
