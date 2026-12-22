@@ -22,7 +22,7 @@ export default function GraphPage(){
  <div className="pg-hero"><h1>See how your world connects.</h1><p className="pg-lede">Explore relationships across your saved OPAI workspace. Every connection has a visible source.</p></div>
  <p className="kg-private">Private by default · No external AI requests to build your graph</p>
  {busy&&<p role="status">Loading your private records…</p>}{error&&<p role="alert" className="kg-error">{error}</p>}
- {access?.available===false&&<section className="pg-card"><h2>Graph access unavailable</h2><p>{access.reason==='disabled'?'Knowledge Graph is temporarily disabled by OPAI.':'Knowledge Graph requires an active Pro+ membership.'}</p><a href="/membership">View membership</a></section>}
+ {access?.available===false&&<section className="pg-card"><h2>Graph access unavailable</h2><p>Knowledge Graph is currently unavailable in this deployment.</p></section>}
  <div className="kg-actions"><button className="pg-btn ghost" disabled={busy} onClick={refresh}>Refresh saved records</button><button className="pg-btn ghost" disabled={!graph} onClick={exportGraph}>Export private graph</button><a className="pg-back" href="/karna">Open KARNA ↗</a></div>
  {graph&&<><p role="status" className="pg-sub">Connected to your private OPAI workspace.</p><div className="kg-stats">{[[nodes.length,'Records'],[edges.length,'Connections'],[new Set(nodes.map(n=>n.kind)).size,'Record types']].map(([n,l])=><section className="pg-card" key={l}><strong>{n}</strong><span>{l}</span></section>)}</div>
  <p className="pg-sub">{graph.notice} Only synced records and bounded recent lists are shown. Add records in the original workspace, then refresh.</p>

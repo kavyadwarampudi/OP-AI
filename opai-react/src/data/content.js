@@ -4,7 +4,6 @@ export const NAV_LINKS = [
   { href: '#workspaces', label: 'Workspaces' },
   { href: '#how', label: 'How it works' },
   { href: '#demo', label: 'Live demo' },
-  { href: '/pricing', label: 'Pricing' },
   { href: '#start', label: 'Get started' },
 ];
 
@@ -38,9 +37,9 @@ export const HERO_LINES = [
 const img = (name) => `/assets/landing/${name}.webp`;
 
 /*
- * panel.stats  -> three stat tiles   [value, label]
- * panel.rows   -> label/value rows   [label, value]
- * panel.meter  -> optional progress bar (0-100) shown under the rows
+- panel.stats  -> three stat tiles   [value, label]
+- panel.rows   -> label/value rows   [label, value]
+- panel.meter  -> optional progress bar (0-100) shown under the rows
  */
 export const SLIDES = [
   {

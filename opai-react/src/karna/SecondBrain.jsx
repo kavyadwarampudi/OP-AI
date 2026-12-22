@@ -37,7 +37,7 @@ export default function SecondBrain({ selected, onApply, onClose }) {
     <header><div><small>KARNA · PRIVATE CONTEXT</small><h2>Second Brain</h2></div><button type="button" onClick={onClose} aria-label="Close Second Brain">×</button></header>
     <p>Connect selected parts of your OPAI workspace to your messages until you turn context off. No new workspace excerpts are retrieved unless you select them and send a message.</p>
     {!loaded && !error && <p role="status">Loading your workspace…</p>}
-    {loaded && !available && <p>Context is unavailable on your current membership or deployment. You can still manage your saved notes. <a href="/membership">View membership</a>.</p>}
+    {loaded && !available && <p>Context is currently unavailable in this deployment. You can still manage your saved notes.</p>}
     <h3>Personal memory</h3><label htmlFor="sb-note">Goals, preferences and useful facts (first 1,000 characters used in chat; do not enter secrets)</label>
     <textarea id="sb-note" rows={4} maxLength={4000} value={note} disabled={!loaded||busy} onChange={e=>{setNote(e.target.value);setPreview(null);}} placeholder="I am learning Java. I prefer short study sessions…"/>
     <div className="sb-actions"><button type="button" disabled={!loaded||busy} onClick={()=>run(async()=>{const r=await api('/karna/second-brain/notes',{method:'PUT',body:{notes:note}});setNote(r.notes);setPreview(null);setStatus('Memory saved.');})}>Save memory</button><button type="button" disabled={!loaded||busy} onClick={()=>run(async()=>{await api('/karna/second-brain/notes',{method:'DELETE'});setNote('');setPreview(null);setStatus('Memory cleared.');})}>Clear memory</button></div>

@@ -41,8 +41,6 @@ export default function PrivacyPage() {
 
           <h2>Student Passport</h2>
           <p>Your Passport draft is private. When you explicitly publish it, a separate snapshot of the fields you reviewed becomes accessible to anyone who has its public link. Saving new private edits does not change the published snapshot. You can unpublish or delete it, and account deletion also removes it. Search engines are asked not to index these pages, but visitors may copy or redistribute public information; we cannot recall copies. Do not publish private contact details, access-token links, sensitive records or another person's data. Public profiles are student-provided, not independently verified credentials.</p>
-          <h2>Manual UPI payments</h2>
-          <p>If you use paid membership checkout, we store the order ID, account ID, plan, amount, receiving UPI ID, transaction reference, timestamps and review status. Authorized administrators use this information only to reconcile payments, activate access, prevent duplicate claims and resolve disputes. Do not submit a UPI PIN, OTP, bank password or bank statement. On account deletion, the account link is removed; payment reconciliation records may be retained for fraud prevention, disputes and applicable recordkeeping duties. Contact support to discuss retention or correction.</p>
           <h2>How we use it</h2>
           <p>Only to run the features you use: showing your data back to you, writing answers and study material with KARNA, preparing and sending the emails you ask us to send, and protecting the service from abuse (for example, daily sending limits). We do not use your data for advertising, and we do not use it to train AI models ourselves.</p>
 

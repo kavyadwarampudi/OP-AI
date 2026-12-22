@@ -27,8 +27,6 @@ const GROUPS = [
     label: 'More',
     items: [
       { id: 'passport', label: 'Student Passport', href: '/passport' },
-      { id: 'membership', label: 'My Membership', href: '/membership' },
-      { id: 'pricing', label: 'Plans & Pricing', href: '/pricing' },
       { id: 'feedback', label: 'Feedback', href: '/feedback' },
       { id: 'home', label: 'Home page', href: '/' },
       { id: 'logout', label: 'Log out', href: '/login?out=1', danger: true },
@@ -42,10 +40,10 @@ const DATA = GROUPS.map((g, gi) => ({ ...g, gi, items: g.items.map((it) => ({ ..
 const ALL = DATA.flatMap((g) => g.items);
 
 /**
- * Sidebar / mobile menu.
- *  - `initial`  id of the item that starts active
- *  - `onSelect` (item, event) => void. If given, the component does not navigate; you do.
- *  - `navigate` when true and no onSelect, links navigate normally. Default false = demo mode (just animates).
+- Sidebar / mobile menu.
+-  - `initial`  id of the item that starts active
+-  - `onSelect` (item, event) => void. If given, the component does not navigate; you do.
+-  - `navigate` when true and no onSelect, links navigate normally. Default false = demo mode (just animates).
  */
 export default function MenuNav({ initial = 'today', onSelect, navigate = false }) {
   const [active, setActive] = useState(initial);

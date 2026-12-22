@@ -43,11 +43,8 @@ export default function TermsPage() {
           <h2>Third-party services</h2>
           <p>OPAI depends on other services (such as Supabase, Google, Groq, Render and Vercel). Their availability and terms are outside our control.</p>
 
-          <h2>Manual payments, cancellations and refunds</h2>
-          <p>Paid access, when available, is a one-time payment for 30 days of access after manual verification. There is no automatic renewal. Pay only against an active OPAI request, to the displayed recipient, and keep your transaction reference. Sending a reference does not establish that we received the money. We will activate access after matching the actual bank credit. Same-tier renewals extend access; switching tiers is available after the existing plan expires.</p>
-          <p>If money was sent but access was not activated, or a duplicate or incorrect amount was paid, contact support with your order and transaction reference. Do not send another payment while we reconcile it. Any refund must be separately reconciled with the receiving account; closing a request does not itself refund the payment. You can decline to renew at any time. Your rights under applicable consumer law are unaffected.</p>
           <h2>Availability</h2>
-          <p>OPAI offers free access and, when enabled, paid memberships, as available. It is an early product, so features may change, break or be removed, and the service may be down at times. Keep your own copy of anything important, such as your CV.</p>
+          <p>OPAI is an early product, so features may change, break or be removed, and the service may be down at times. Keep your own copy of anything important, such as your CV.</p>
 
           <h2>Limits on our responsibility</h2>
           <p>To the extent the law allows, OPAI and its makers are not liable for indirect or consequential losses, such as a missed opportunity, an email that was not delivered, or data lost because of a fault. Nothing here limits rights you have under law that cannot be limited.</p>
