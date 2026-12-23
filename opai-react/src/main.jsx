@@ -4,6 +4,7 @@ import { registerServiceWorker } from './lib/serviceWorker.js';
 import { supabase } from './lib/supabase.js';
 import { adoptUser, watchSession } from './lib/session.js';
 import { startCloudSync } from './lib/cloudSync.js';
+import ShaderBackground from './components/ShaderBackground.jsx';
 
 /* ONE html file (index.html) for the whole app. Every page is a .jsx component.
    To add a page: create src/<name>/Page.jsx, then add one line to ROUTES below.
@@ -53,32 +54,32 @@ const ROUTES = {
   '/passport': { Page: Passport, title: 'Student Passport · OPAI' },
   '/admin': { Page: Admin, title: 'Admin · OPAI' },
   '/': { Page: Landing, title: 'OPAI \u2014 Your personal operating agent' },
-  '/login': { Page: Login, title: 'Log in \u00b7 OPAI' },
-  '/signup': { Page: Login, title: 'Sign up \u00b7 OPAI' },
-  '/menu': { Page: Menu, title: 'Menu \u00b7 OPAI' },
-  '/hackathons': { Page: Hackathons, title: 'Hackathons \u00b7 OPAI' },
-  '/iit-mail': { Page: IitMail, title: 'IIT Internship Mail \u00b7 OPAI' },
-  '/academics': { Page: Academics, title: 'Academics \u00b7 OPAI' },
-  '/attendance': { Page: Attendance, title: 'CGPA & Attendance \u00b7 OPAI' },
-  '/projects': { Page: Projects, title: 'Projects \u00b7 OPAI' },
-  '/resume': { Page: Resume, title: 'Resume Lab \u00b7 OPAI' },
-  '/programs': { Page: Programs, title: 'Programs \u00b7 OPAI' },
-  '/today': { Page: Today, title: 'Today \u00b7 OPAI' },
-  '/karna': { Page: Karna, title: 'KARNA \u00b7 OPAI' },
-  '/gmail/callback': { Page: GmailCallback, title: 'Connecting Gmail \u00b7 OPAI' },
-  '/terms': { Page: Terms, title: 'Terms of Service \u00b7 OPAI' },
-  '/privacy': { Page: Privacy, title: 'Privacy Policy \u00b7 OPAI' },
+  '/login': { Page: Login, title: 'Log in \u2014 OPAI' },
+  '/signup': { Page: Login, title: 'Sign up \u2014 OPAI' },
+  '/menu': { Page: Menu, title: 'Menu \u2014 OPAI' },
+  '/hackathons': { Page: Hackathons, title: 'Hackathons \u2014 OPAI' },
+  '/iit-mail': { Page: IitMail, title: 'IIT Internship Mail \u2014 OPAI' },
+  '/academics': { Page: Academics, title: 'Academics \u2014 OPAI' },
+  '/attendance': { Page: Attendance, title: 'CGPA & Attendance \u2014 OPAI' },
+  '/projects': { Page: Projects, title: 'Projects \u2014 OPAI' },
+  '/resume': { Page: Resume, title: 'Resume Lab \u2014 OPAI' },
+  '/programs': { Page: Programs, title: 'Programs \u2014 OPAI' },
+  '/today': { Page: Today, title: 'Today \u2014 OPAI' },
+  '/karna': { Page: Karna, title: 'KARNA \u2014 OPAI' },
+  '/gmail/callback': { Page: GmailCallback, title: 'Connecting Gmail \u2014 OPAI' },
+  '/terms': { Page: Terms, title: 'Terms of Service \u2014 OPAI' },
+  '/privacy': { Page: Privacy, title: 'Privacy Policy \u2014 OPAI' },
   '/pricing': { Page: Pricing, title: 'Pricing · OPAI' },
   '/membership': { Page: Membership, title: 'Membership · OPAI' },
-  '/feedback': { Page: Feedback, title: 'Review & feedback \u00b7 OPAI' },
-  '/review': { Page: Feedback, title: 'Review & feedback \u00b7 OPAI' },
+  '/feedback': { Page: Feedback, title: 'Review & feedback \u2014 OPAI' },
+  '/review': { Page: Feedback, title: 'Review & feedback \u2014 OPAI' },
 };
 
 const path = window.location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
 const publicPassport = /^\/u\/[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(path);
 /* Pages that no longer exist: send old bookmarks to the menu instead of showing the landing page. */
 if (['/knowledge-graph', '/research', '/radar'].includes(path)) { window.location.replace('/menu'); }
-const { Page, title } = publicPassport ? {Page: PublicPassport, title: 'Student Passport · OPAI'} : ROUTES[path] || ROUTES['/'];
+const { Page, title } = publicPassport ? { Page: PublicPassport, title: 'Student Passport · OPAI' } : ROUTES[path] || ROUTES['/'];
 if (publicPassport) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.appendChild(tag); }
 document.title = title;
 
@@ -110,6 +111,7 @@ async function boot() {
   }
   createRoot(document.getElementById('root')).render(
     <StrictMode>
+      <ShaderBackground style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }} />
       <Suspense fallback={null}>
         <Page />
         <Ready />
