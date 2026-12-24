@@ -1,3 +1,4 @@
+import ShaderBg from '../menu/ShaderBg.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import './programs.css';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -197,10 +198,10 @@ export default function ProgramsPage() {
 
   return (
     <div className="pg-page">
-      <div className="pg-bg" aria-hidden="true"><i /><i /><i /></div>
+      <div className="pg-bg" aria-hidden="true"><ShaderBg /></div>
       <div className="pg-wrap">
         <div className="pg-top">
-          <a className="pg-back" href="/menu">&larr; Menu</a>
+          <a className="pg-back" href="/menu">&larr; OPAI Space</a>
           <div className="pg-title">Programs<span>The big ones, biggest first</span></div>
           <ThemeToggle />
         </div>

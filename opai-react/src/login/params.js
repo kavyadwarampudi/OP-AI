@@ -1,6 +1,6 @@
 const query = new URLSearchParams(window.location.search);
 const NEXT_KEY = 'opai-auth-next';
-const PAGES = new Set(['menu', 'karna', 'academics', 'iit-mail', 'projects', 'resume', 'programs', 'today', 'hackathons', 'feedback', 'review', 'membership', 'admin', 'passport']);
+const PAGES = new Set(['menu', 'karna', 'academics', 'iit-mail', 'projects', 'resume', 'programs', 'today', 'hackathons', 'feedback', 'review', 'admin', 'passport']);
 
 export function getInitialMode() {
   return query.get('mode') === 'signup' || /signup/i.test(window.location.pathname) ? 'up' : 'in';
@@ -8,7 +8,7 @@ export function getInitialMode() {
 
 export function safeNext(value) {
   const page = (value || '').replace(/^\//, '').replace(/\.html$/i, '');
-  return PAGES.has(page) ? page : 'menu';
+  return PAGES.has(page) ? page : 'karna';
 }
 
 // Keep OAuth redirect URLs exact (no extra query parameters needed in Supabase).

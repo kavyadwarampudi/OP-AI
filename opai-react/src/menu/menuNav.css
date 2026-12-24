@@ -1,5 +1,5 @@
 .mnav{--cream:#F5F2EB;--ink:#1B1917;--line:rgba(245,242,235,.12);--line2:rgba(245,242,235,.28);--mute:#CFC8BB;--danger:#FB7185;
-  position:relative;width:100%;max-width:960px;margin:0 auto;color:var(--cream);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+  position:relative;width:100%;max-width:1200px;margin:0 auto;color:var(--cream);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
 .mnav *{box-sizing:border-box}
 
 /* the one cream pill that glides between items */

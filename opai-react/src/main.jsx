@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { registerServiceWorker } from './lib/serviceWorker.js';
 import { supabase } from './lib/supabase.js';
 import { adoptUser, watchSession } from './lib/session.js';
+import AppNav from './shared/AppNav.jsx';
 import { startCloudSync } from './lib/cloudSync.js';
 
 /* ONE html file (index.html) for the whole app. Every page is a .jsx component.
@@ -42,8 +43,6 @@ const GmailCallback = lazy(() => import('./gmail/GmailCallback.jsx'));
 const Privacy = lazy(() => import('./legal/PrivacyPage.jsx'));
 const Terms = lazy(() => import('./legal/TermsPage.jsx'));
 const Feedback = lazy(() => import('./feedback/FeedbackPage.jsx'));
-const Pricing = lazy(() => import('./pricing/PricingPage.jsx'));
-const Membership = lazy(() => import('./pricing/MembershipPage.jsx'));
 
 const Passport = lazy(() => import('./passport/PassportPage.jsx'));
 const PublicPassport = lazy(() => import('./passport/PublicPassportPage.jsx'));
@@ -55,7 +54,7 @@ const ROUTES = {
   '/': { Page: Landing, title: 'OPAI \u2014 Your personal operating agent' },
   '/login': { Page: Login, title: 'Log in \u00b7 OPAI' },
   '/signup': { Page: Login, title: 'Sign up \u00b7 OPAI' },
-  '/menu': { Page: Menu, title: 'Menu \u00b7 OPAI' },
+  '/menu': { Page: Menu, title: 'OPAI Space' },
   '/hackathons': { Page: Hackathons, title: 'Hackathons \u00b7 OPAI' },
   '/iit-mail': { Page: IitMail, title: 'IIT Internship Mail \u00b7 OPAI' },
   '/academics': { Page: Academics, title: 'Academics \u00b7 OPAI' },
@@ -68,8 +67,6 @@ const ROUTES = {
   '/gmail/callback': { Page: GmailCallback, title: 'Connecting Gmail \u00b7 OPAI' },
   '/terms': { Page: Terms, title: 'Terms of Service \u00b7 OPAI' },
   '/privacy': { Page: Privacy, title: 'Privacy Policy \u00b7 OPAI' },
-  '/pricing': { Page: Pricing, title: 'Pricing · OPAI' },
-  '/membership': { Page: Membership, title: 'Membership · OPAI' },
   '/feedback': { Page: Feedback, title: 'Review & feedback \u00b7 OPAI' },
   '/review': { Page: Feedback, title: 'Review & feedback \u00b7 OPAI' },
 };
@@ -77,14 +74,17 @@ const ROUTES = {
 const path = window.location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
 const publicPassport = /^\/u\/[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(path);
 /* Pages that no longer exist: send old bookmarks to the menu instead of showing the landing page. */
-if (['/knowledge-graph', '/research', '/radar'].includes(path)) { window.location.replace('/menu'); }
+if (['/knowledge-graph', '/research', '/radar', '/pricing', '/membership'].includes(path)) { window.location.replace('/menu'); }
 const { Page, title } = publicPassport ? {Page: PublicPassport, title: 'Student Passport · OPAI'} : ROUTES[path] || ROUTES['/'];
 if (publicPassport) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.appendChild(tag); }
 document.title = title;
 
 /* Only the landing page and the auth pages are public. Everything else needs a session; the backend re-checks the
    token on every request, so this guard is for experience, not security. */
-const PUBLIC = new Set(['/', '/login', '/signup', '/privacy', '/terms', '/pricing']);
+const PUBLIC = new Set(['/', '/login', '/signup', '/privacy', '/terms']);
+
+/* Pages with their own navigation (or none needed). */
+const NO_NAV = new Set(['/', '/login', '/signup', '/menu', '/karna', '/admin', '/gmail/callback']);
 
 /* Mounts only once the lazy page has loaded and rendered (it sits inside <Suspense>), then tells the loading screen it may leave. */
 function Ready() {
@@ -94,6 +94,11 @@ function Ready() {
 
 async function boot() {
   if (window.__opaiRedirecting) return; // being sent to the official address; do not start auth here
+  /* opai.live opens KARNA for signed-in users. Visitors who are not signed in still get the landing page. */
+  if (path === '/' && supabase) {
+    const session = await supabase.auth.getSession().then((r) => r.data?.session, () => null);
+    if (session) { window.location.replace('/karna'); return; }
+  }
   if (!PUBLIC.has(path) && !publicPassport) {
     const { data, error } = supabase ? await supabase.auth.getSession() : { data: null };
     if (error) throw error;
@@ -111,6 +116,7 @@ async function boot() {
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <Suspense fallback={null}>
+        {!NO_NAV.has(path) && !publicPassport && <AppNav path={path} />}
         <Page />
         <Ready />
       </Suspense>

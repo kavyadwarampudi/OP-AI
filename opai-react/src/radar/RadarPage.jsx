@@ -1,3 +1,4 @@
+import ShaderBg from '../menu/ShaderBg.jsx';
 import { useEffect, useRef, useState } from 'react';
 import '../shared/page.css';
 import './radar.css';
@@ -49,16 +50,16 @@ export default function RadarPage() {
   }
   const visible = valid() ? data : null;
   return <div className="pg-page radar-page">
-    <div className="pg-bg" aria-hidden="true"><i/><i/><i/></div>
+    <div className="pg-bg" aria-hidden="true"><ShaderBg /></div>
     <main className="pg-wrap">
-      <header className="pg-top"><a className="pg-back" href="/menu">← Menu</a><div className="pg-title">Opportunity Radar<span>OPAI · Career intelligence</span></div><ThemeToggle/></header>
+      <header className="pg-top"><a className="pg-back" href="/menu">← OPAI Space</a><div className="pg-title">Opportunity Radar<span>OPAI · Career intelligence</span></div><ThemeToggle/></header>
       <div className="pg-hero"><h1>Find your next opportunity.</h1><p className="pg-lede">Explore programs, competitions and hackathons from the OPAI catalog. Match interests and optionally use your saved resume to find relevant entries.</p></div>
       <div className="radar-links"><a href="/iit-mail">Research outreach directory ↗</a><a href="/programs">Programs ↗</a><a href="/hackathons">Hackathons ↗</a><a href="/resume">Update skills ↗</a></div>
       <form className="pg-card radar-controls" onSubmit={e=>{e.preventDefault();load(filters);}}>
         <h2>Discovery preferences</h2><p className="pg-sub">Ranking uses keyword overlap, not an eligibility decision. No external AI request.</p>
         <div className="radar-fields"><label>Interests or skills<input className="pg-input" maxLength={300} value={filters.interests} onChange={e=>set('interests',e.target.value)} placeholder="AI, Python, open source…"/></label><label>Category<select className="pg-input" value={filters.kind} onChange={e=>set('kind',e.target.value)}>{Object.entries(KINDS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></div>
         <label className="radar-check"><input type="checkbox" checked={filters.use_resume} disabled={!access?.personalization || busy || saving} onChange={e=>set('use_resume',e.target.checked)}/> Use my saved resume skills and target role for this search</label>
-        {access && !access.personalization && <p className="pg-sub">Resume matching is available with Pro or Pro+. <a href="/membership">View membership</a></p>}
+        {access && !access.personalization && <p className="pg-sub">Resume matching is available with Pro or Pro+.</p>}
         <div className="radar-options"><label className="radar-check"><input type="checkbox" checked={filters.saved_only} onChange={e=>set('saved_only',e.target.checked)}/> Saved / tracked only</label><label className="radar-check"><input type="checkbox" checked={filters.include_past} onChange={e=>set('include_past',e.target.checked)}/> Include past deadlines</label></div>
         <button className="pg-btn" disabled={busy || saving || access?.available===false}>{busy?'Searching…':'Find opportunities'}</button>
       </form>

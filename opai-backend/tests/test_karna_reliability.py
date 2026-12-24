@@ -103,3 +103,20 @@ def test_invalid_request_does_not_change_models(monkeypatch):
     with pytest.raises(llm.AIUnavailable, match='HTTP 400'):
         llm.complete([{'role': 'user', 'content': 'hlo'}])
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize('vision,backup', [(False, 'openai/gpt-oss-120b'), (True, 'qwen/qwen3.8-27b')])
+def test_custom_model_uses_matching_fallback(monkeypatch, vision, backup):
+    models = []
+
+    def reply(req):
+        models.append(json.loads(req.content)['model'])
+        if len(models) == 1:
+            return httpx.Response(404)
+        return httpx.Response(200, text='data: {"choices":[{"delta":{"content":"OK"},"finish_reason":"stop"}]}\n\n')
+
+    provider(monkeypatch, reply)
+    monkeypatch.setattr(get_settings(), 'groq_model', 'old-chat')
+    override = 'old-vision' if vision else None
+    assert llm.complete([{'role': 'user', 'content': 'test'}], model=override) == 'OK'
+    assert models == [override or 'old-chat', backup]

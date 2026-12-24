@@ -166,7 +166,7 @@ export default function ResumePage() {
     }).catch(e => { if (live) setError(e.message || 'Could not load your workspace.'); });
     return () => { live = false; };
   }, [attempt]);
-  if (!initial) return <div className="rl-page"><div className="rl-wrap"><Card title="Resume Lab"><p role="status">{error || 'Loading your private workspace…'}</p>{error && <button className="rl-solid" onClick={() => setAttempt(a => a + 1)}>Retry</button>} <a href="/menu">Back to menu</a></Card></div></div>;
+  if (!initial) return <div className="rl-page"><div className="rl-wrap"><Card title="Resume Lab"><p role="status">{error || 'Loading your private workspace…'}</p>{error && <button className="rl-solid" onClick={() => setAttempt(a => a + 1)}>Retry</button>} <a href="/menu">Back to OPAI Space</a></Card></div></div>;
   return <ResumeEditor initial={initial} />;
 }
 
@@ -790,7 +790,7 @@ function ResumeEditor({ initial }) {
         <div className="rl-bg" aria-hidden="true"><i /><i /><i /></div>
         <div className="rl-wrap">
           <div className="rl-top">
-            <a className="rl-back" href="/menu">&larr; Menu</a>
+            <a className="rl-back" href="/menu">&larr; OPAI Space</a>
             <div className="rl-title">Resume Lab<span>Create, analyse, improve, personalize</span></div>
             <ThemeToggle />
           </div>

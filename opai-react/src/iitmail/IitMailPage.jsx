@@ -337,7 +337,7 @@ export default function IitMailPage() {
       <div className="im-bg" aria-hidden="true"><i /><i /><i /></div>
       <div className="im-wrap">
         <div className="im-top">
-          <a className="im-back" href="/menu">&larr; Menu</a>
+          <a className="im-back" href="/menu">&larr; OPAI Space</a>
           <div className="im-title">IIT Internship Mail<span>Research internships</span></div>
           <div className="im-tools">
             <button type="button" className="im-listbtn" onClick={() => setOpen(true)} aria-label={`Open your list, ${sel.length} selected`}>

@@ -1,10 +1,10 @@
-/* IIT internship mail page. Same warm palette as the menu and hackathons; dark by default, light via html[data-theme=light]. */
-:root{color-scheme:dark;--bg:#1A1714;--fg:#F5F2EB;--mute:#CFC8BB;--mute2:#A39B8D;--line:rgba(245,242,235,.12);--line2:rgba(245,242,235,.3);
+/* IIT internship mail page. Same warm palette as the menu and hackathons; light theme only. */
+:root{color-scheme:light;--bg:#1A1714;--fg:#F5F2EB;--mute:#CFC8BB;--mute2:#A39B8D;--line:rgba(245,242,235,.12);--line2:rgba(245,242,235,.3);
   --ga:rgba(255,255,255,.065);--gb:rgba(255,255,255,.012);--hi:rgba(255,255,255,.07);--shadow:rgba(0,0,0,.6);--chip:rgba(245,242,235,.07);
   --danger:#FB7185;--warn:#FBBF24;--ok:#34D399;--b1:rgba(255,178,100,.2);--b2:rgba(110,140,255,.15);--b3:rgba(200,130,255,.15);--ema:#FFE3BD;--emb:#F5F2EB;
   --panel:#201C18;--btn:#F5F2EB;--btnfg:#1A1714;
   --c-ml:#FFB36B;--c-systems:#8FB0FF;--c-cv:#7EE0B5;--c-nlp:#D2A0FF;--c-data:#FFD36B;--c-robotics:#FF9DB4;--c-other:#B8B0A2}
-html[data-theme=light]{color-scheme:light;--bg:#F6F2EA;--fg:#1B1917;--mute:#57514A;--mute2:#6B645A;--line:rgba(27,25,23,.12);--line2:rgba(27,25,23,.3);
+html:root{color-scheme:light;--bg:#F6F2EA;--fg:#1B1917;--mute:#57514A;--mute2:#6B645A;--line:rgba(27,25,23,.12);--line2:rgba(27,25,23,.3);
   --ga:rgba(255,255,255,.85);--gb:rgba(255,255,255,.45);--hi:#fff;--shadow:rgba(60,40,10,.35);--chip:rgba(27,25,23,.06);
   --danger:#BE123C;--warn:#B45309;--ok:#047857;--b1:rgba(255,184,110,.5);--b2:rgba(120,150,255,.3);--b3:rgba(200,150,255,.3);--ema:#C2410C;--emb:#1B1917;
   --panel:#FBF8F2;--btn:#1B1917;--btnfg:#F6F2EA;
@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .im-bg i:nth-child(2){width:480px;height:480px;right:-140px;top:30%;background:var(--b2);animation-duration:29s}
 .im-bg i:nth-child(3){width:440px;height:440px;left:35%;bottom:-200px;background:var(--b3);animation-duration:33s}
 @keyframes im-drift{to{transform:translate(40px,-30px) scale(1.12)}}
-.im-wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) clamp(16px,4vw,40px) calc(72px + env(safe-area-inset-bottom,0px))}
+.im-wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) clamp(16px,4vw,40px) calc(72px + env(safe-area-inset-bottom,0px))}
 .im-page a:focus-visible,.im-page button:focus-visible,.im-page input:focus-visible,.im-page select:focus-visible,.im-page textarea:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:10px}
 
 /* top bar */
@@ -117,7 +117,7 @@ mark{background:color-mix(in srgb,var(--warn) 38%,transparent);color:inherit;bor
 .im-add:hover{background:var(--chip);transform:translateY(-1px)}
 .im-add:active{transform:scale(.95)}
 .im-add[aria-pressed=true]{background:var(--ok);border-color:transparent;color:#07261B}
-html[data-theme=light] .im-add[aria-pressed=true]{color:#fff}
+html:root .im-add[aria-pressed=true]{color:#fff}
 .im-empty{display:grid;justify-items:center;gap:8px;padding:48px 16px;text-align:center;color:var(--mute);font-size:14px}
 .im-empty b{color:var(--fg);font-size:16px}
 .im-empty.small{padding:34px 10px}
@@ -284,3 +284,5 @@ html[data-theme=light] .im-add[aria-pressed=true]{color:#fff}
 .im-run:not(.fin) .im-bar2 i{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:60px 100%;background-repeat:no-repeat;animation:im-sheen 1.2s linear infinite}
 @keyframes im-sheen{from{background-position:-60px 0}to{background-position:calc(100% + 60px) 0}}
 @media (prefers-reduced-motion:reduce){.im-gstrip,.im-gmail.primary,.im-run .im-bar2 i{animation:none;transition:none}}
+
+.im-dot{width:10px;height:4px;border-radius:1px;vertical-align:middle}

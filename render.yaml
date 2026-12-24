@@ -82,4 +82,4 @@ services:
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
       - key: GROQ_VISION_MODEL      # reads timetable photos; check console.groq.com/docs/vision if Groq retires it
-        value: qwen/qwen3.6-27b
+        value: qwen/qwen3.8-27b

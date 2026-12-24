@@ -19,7 +19,7 @@ header{position:relative;z-index:2;max-width:1360px;margin:0 auto;padding:22px c
 .brand .wordmark{display:block;flex:none}
 .back{font:500 13px var(--mono);letter-spacing:.04em;text-decoration:none;color:var(--ink2);padding:.5rem 1rem;border-radius:9999px;border:1px solid var(--line);background:rgba(245,242,235,.8);transition:.2s}
 .back:hover{border-color:var(--ink);color:var(--ink)}
-main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:12px clamp(20px,4vw,48px) 56px;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,72px);align-items:center;min-height:calc(100svh - 90px)}
+main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:12px clamp(20px,4vw,48px) 56px;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,72px);align-items:center;min-height:calc(100svh - 90px)}
 /* left showcase */
 .show{background:var(--parch);border:1px solid var(--hair);border-radius:24px;padding:14px;box-shadow:var(--sh3);position:relative}
 .show figure{margin:0;border-radius:16px;overflow:hidden;aspect-ratio:4/4.6;background:var(--panel);position:relative}
@@ -67,3 +67,5 @@ input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 
 @media (prefers-reduced-motion:reduce){.card{animation:none;opacity:1;transform:none}.beacon{animation:none}*{transition:none!important}}
 
 .g.demo{margin-top:10px;text-decoration:none;border-style:dashed;background:transparent}
+
+.beacon{display:none}

@@ -1,3 +1,4 @@
+import ShaderBg from '../menu/ShaderBg.jsx';
 import { useEffect, useState } from 'react';
 import '../shared/page.css';
 import './feedback.css';
@@ -57,10 +58,10 @@ export default function FeedbackPage() {
 
   return (
     <div className="pg-page">
-      <div className="pg-bg" aria-hidden="true"><i /><i /><i /></div>
+      <div className="pg-bg" aria-hidden="true"><ShaderBg /></div>
       <div className="pg-wrap">
         <div className="pg-top">
-          <a className="pg-back" href="/menu">&larr; Menu</a>
+          <a className="pg-back" href="/menu">&larr; OPAI Space</a>
           <div className="pg-title">Review &amp; feedback<span>One place for both</span></div>
           <ThemeToggle />
         </div>

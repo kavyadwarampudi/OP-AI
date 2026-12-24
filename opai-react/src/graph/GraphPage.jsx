@@ -1,3 +1,4 @@
+import ShaderBg from '../menu/ShaderBg.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import '../shared/page.css';
 import './graph.css';
@@ -17,12 +18,12 @@ export default function GraphPage(){
  const visible=nodes.filter(n=>(kind==='all'||n.kind===kind)&&n.label.toLowerCase().includes(query.toLowerCase()));
  function refresh(){setBusy(true);setError('');setGraph(null);setAccess(null);setVersion(v=>v+1);}
  function exportGraph(){if(!graph)return;const url=URL.createObjectURL(new Blob([JSON.stringify(graph,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='opai-private-knowledge-graph.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- return <div className="pg-page kg-page"><div className="pg-bg" aria-hidden="true"><i/><i/><i/></div><main className="pg-wrap">
- <header className="pg-top"><a className="pg-back" href="/menu">← Menu</a><div className="pg-title">Knowledge Graph<span>KARNA · Private intelligence</span></div><ThemeToggle/></header>
+ return <div className="pg-page kg-page"><div className="pg-bg" aria-hidden="true"><ShaderBg /></div><main className="pg-wrap">
+ <header className="pg-top"><a className="pg-back" href="/menu">← OPAI Space</a><div className="pg-title">Knowledge Graph<span>KARNA · Private intelligence</span></div><ThemeToggle/></header>
  <div className="pg-hero"><h1>See how your world connects.</h1><p className="pg-lede">Explore relationships across your saved OPAI workspace. Every connection has a visible source.</p></div>
  <p className="kg-private">Private by default · No external AI requests to build your graph</p>
  {busy&&<p role="status">Loading your private records…</p>}{error&&<p role="alert" className="kg-error">{error}</p>}
- {access?.available===false&&<section className="pg-card"><h2>Graph access unavailable</h2><p>{access.reason==='disabled'?'Knowledge Graph is temporarily disabled by OPAI.':'Knowledge Graph requires an active Pro+ membership.'}</p><a href="/membership">View membership</a></section>}
+ {access?.available===false&&<section className="pg-card"><h2>Graph access unavailable</h2><p>{access.reason==='disabled'?'Knowledge Graph is temporarily disabled by OPAI.':'Knowledge Graph requires an active Pro+ membership.'}</p></section>}
  <div className="kg-actions"><button className="pg-btn ghost" disabled={busy} onClick={refresh}>Refresh saved records</button><button className="pg-btn ghost" disabled={!graph} onClick={exportGraph}>Export private graph</button><a className="pg-back" href="/karna">Open KARNA ↗</a></div>
  {graph&&<><p role="status" className="pg-sub">Connected to your private OPAI workspace.</p><div className="kg-stats">{[[nodes.length,'Records'],[edges.length,'Connections'],[new Set(nodes.map(n=>n.kind)).size,'Record types']].map(([n,l])=><section className="pg-card" key={l}><strong>{n}</strong><span>{l}</span></section>)}</div>
  <p className="pg-sub">{graph.notice} Only synced records and bounded recent lists are shown. Add records in the original workspace, then refresh.</p>

@@ -4,7 +4,7 @@ import logging
 
 import httpx
 
-from .config import DEFAULT_CHAT_MODEL, get_settings
+from .config import DEFAULT_CHAT_MODEL, DEFAULT_VISION_MODEL, get_settings
 
 log = logging.getLogger(__name__)
 
@@ -21,11 +21,11 @@ def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
     key = s.groq_api_key.strip()
     if not key:
         raise AIUnavailable('AI is not configured. Ask the administrator to set GROQ_API_KEY.')
-    selected = (model or s.groq_model).strip() or DEFAULT_CHAT_MODEL
-    # Preserve active enterprise deployments and explicit vision overrides.
-    candidates = [selected]
-    if model is None and selected == 'llama-3.3-70b-versatile':
-        candidates.append(DEFAULT_CHAT_MODEL)
+    # Explicit model overrides are used for timetable photos. Never retry
+    # a vision request with the text-only chat model.
+    backup = DEFAULT_VISION_MODEL if model is not None else DEFAULT_CHAT_MODEL
+    selected = (model if model is not None else s.groq_model).strip() or backup
+    candidates = list(dict.fromkeys([selected, backup]))
     base = 'https://api.groq.com/openai/v1'
     for index, model in enumerate(candidates):
         unavailable_model = False
@@ -46,7 +46,7 @@ def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
                             code = None
                         unavailable_model = code in ('model_decommissioned', 'model_not_found') or response.status_code == 404
                         if unavailable_model and index + 1 < len(candidates):
-                            log.warning('Legacy Groq model unavailable. Update GROQ_MODEL to %s', DEFAULT_CHAT_MODEL)
+                            log.warning('Groq model %s unavailable. Retrying with %s', model, backup)
                             continue
                     response.raise_for_status()
                     finished = False
@@ -73,6 +73,7 @@ def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
                         return
         except httpx.HTTPStatusError as exc:
             status = exc.response.status_code
+            log.warning('Groq request for model %s failed with HTTP %s', model, status)
             if status == 413:
                 raise PromptTooLarge('Request too large. Shorten the question or deselect sources.') from None
             if status in (401, 403):
@@ -84,7 +85,8 @@ def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
             raise AIUnavailable(f'Groq request failed (HTTP {status}). Please try again later.') from None
         except httpx.TimeoutException:
             raise AIUnavailable('AI response timed out. Please retry.') from None
-        except (httpx.HTTPError, ValueError, TypeError, AttributeError, AIUnavailable):
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError, AIUnavailable) as error:
+            log.warning('AI request failed for model %s: %s', model, type(error).__name__)
             if emitted:
                 raise AIUnavailable('AI response interrupted. Please retry.') from None
         if emitted:

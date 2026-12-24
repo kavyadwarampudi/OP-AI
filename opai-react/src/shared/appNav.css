@@ -1,0 +1,12 @@
+.appnav{--f:#F5F2EB;--b:rgba(20,17,15,.88);--l:rgba(245,242,235,.14);position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(12px,3vw,40px) 10px;background:var(--b);border-bottom:1px solid var(--l);backdrop-filter:blur(16px);font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif}
+html[data-theme=light] .appnav{--f:#1B1917;--b:rgba(250,246,240,.9);--l:rgba(27,25,23,.12)}
+.appnav a{color:var(--f);text-decoration:none;white-space:nowrap}
+.appnav-brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:800}
+.appnav nav{flex:1;min-width:0;display:flex;justify-content:center;justify-content:safe center;gap:4px;overflow-x:auto;scrollbar-width:none}
+.appnav nav a{padding:10px 14px;border-radius:12px}
+.appnav nav a:hover{background:var(--l)}
+.appnav nav a[aria-current]{background:var(--f);color:var(--b)}
+.appnav-all{padding:9px 14px;border:1px solid var(--l);border-radius:12px}
+@media(max-width:700px){.appnav{flex-wrap:wrap;gap:8px}.appnav-brand{margin-right:auto}.appnav nav{order:3;flex-basis:100%;justify-content:flex-start}}
+@media print{.appnav{display:none}}
+.appnav~* .pg-back{display:none}

@@ -299,7 +299,7 @@ export default function HackathonsPage() {
       <div className="hk-bg" aria-hidden="true"><i /><i /><i /></div>
       <div className="hk-wrap">
         <header className="hk-top">
-          <a className="hk-back" href="/menu">← Menu</a>
+          <a className="hk-back" href="/menu">← OPAI Space</a>
           <p className="hk-title">Hackathons <span>{ALL.length} events · updated {fmt(TODAY)}</span></p>
           <div className="hk-tools">
             <ThemeToggle />

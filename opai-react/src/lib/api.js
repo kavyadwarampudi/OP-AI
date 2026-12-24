@@ -5,7 +5,7 @@ export const BASE = (RT.apiUrl || import.meta.env.VITE_API_URL || 'http://localh
 
 /* Every call to the OPAI backend goes through here. It attaches the CURRENT user's access token
    (Supabase refreshes it automatically). The protected-page session watcher owns redirects. */
-export async function api(path, { method = 'GET', body, timeout = 20000 } = {}) {
+export async function api(path, { method = 'GET', body, timeout = 60000 } = {}) {
   const { data } = supabase ? await supabase.auth.getSession() : { data: {} };
   const token = data?.session?.access_token;
   const owner = localStorage.getItem('opai_uid');

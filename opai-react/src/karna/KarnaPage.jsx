@@ -131,11 +131,25 @@ export default function KarnaPage() {
   const copy = async (m) => { try { await navigator.clipboard.writeText(m.t); setCopied(m.id); setTimeout(() => setCopied(null), 1400); } catch {} };
   const regen = (i) => { const q = msgs.slice(0, i).reverse().find(x => x.r === 'me'); if (q) send(q.t); };
 
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, []);
+
+  /* A prompt typed on the landing page before logging in: send it once the chat list has loaded. */
+  useEffect(() => {
+    if (loading) return;
+    let q = null;
+    try { q = sessionStorage.getItem('karna-pending'); sessionStorage.removeItem('karna-pending'); } catch { /* storage blocked */ }
+    if (q) send(q);
+  }, [loading]);
+
   const showTyping = typing && typing.id === cur;
 
   return (
     <div className="pg-page" style={{ overflow: 'hidden' }}>
-      <div className="pg-bg kr-bg" aria-hidden="true"><ShaderBg /></div>
+      <div className="pg-bg kr-bg" aria-hidden="true"><ShaderBg boost /></div>
       <div className="kr">
         <div className={`kr-scrim${open ? ' open' : ''}`} onClick={() => setOpen(false)} />
         <aside className={`kr-side${open ? ' open' : ''}`} aria-label="Chats">
@@ -152,13 +166,14 @@ export default function KarnaPage() {
               </div>
             ))}
           </div>
-          <div className="kr-foot"><a className="kr-back" href="/menu">&larr; Back to menu</a></div>
+          <div className="kr-foot"><a className="kr-back" href="/menu">&larr; OPAI Space</a></div>
         </aside>
 
         <section className="kr-main">
           <div className="kr-bar">
-            <button type="button" className="kr-menu" aria-label="Open chats" onClick={() => setOpen(true)}><Ic d="M4 7h16M4 12h16M4 17h16" /></button>
-            <h1>{chat ? chat.title : 'New chat'}</h1><span className="kr-status"><i />{loading ? 'Loading' : typing ? 'Generating' : 'Groq · KARNA'}</span>
+            <button type="button" className="kr-menu" aria-label="Chat history" aria-expanded={open} onClick={() => setOpen(true)}><Ic d="M4 7h16M4 12h16M4 17h16" /><span>History</span></button>
+            <button type="button" className="kr-menu" aria-label="New chat" onClick={newChat}><Ic d="M12 5v14M5 12h14" /></button>
+            <h1>{chat ? chat.title : 'New chat'}</h1><span className="kr-status"><i />{loading ? 'Loading' : typing ? 'Generating' : 'Groq · KARNA'}</span><a className="kr-space" href="/menu">OPAI Space</a>
           </div>
 
           <div className="kr-scroll" ref={scroller}>
