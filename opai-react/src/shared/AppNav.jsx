@@ -1,6 +1,6 @@
 import './appNav.css';
 
-const LINKS = [['/today', 'Today'], ['/karna', 'KARNA'], ['/hackathons', 'Hackathons'], ['/programs', 'Programs'], ['/projects', 'Projects'], ['/resume', 'Resume'], ['/academics', 'Academics'], ['/attendance', 'Attendance'], ['/iit-mail', 'IIT Mail']];
+const LINKS = [['/today', 'Today'], ['/karna', 'KARNA'], ['/hackathons', 'Hackathons'], ['/programs', 'Programs'], ['/resume', 'Resume'], ['/academics', 'Academics'], ['/attendance', 'Attendance'], ['/iit-mail', 'IIT Mail']];
 
 export default function AppNav({ path }) {
   return (

@@ -3,7 +3,7 @@
    It is also safe on HALF-FINISHED text, because replies are rendered while they stream. */
 
 /* Same allow-list the old renderer used: only app-internal pages are ever clickable. */
-export const LINKS = new Set(['/today', '/academics', '/programs', '/hackathons', '/projects', '/resume', '/iit-mail', '/menu']);
+export const LINKS = new Set(['/today', '/academics', '/programs', '/hackathons', '/resume', '/iit-mail', '/menu']);
 
 const FENCE = /^\s*```\s*([\w+#.-]*)\s*$/;
 const HEAD = /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;

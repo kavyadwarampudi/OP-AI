@@ -34,7 +34,6 @@ const Hackathons = lazy(() => import('./hackathons/HackathonsPage.jsx'));
 const Academics = lazy(() => import('./academics/AcademicsPage.jsx'));
 const Attendance = lazy(() => import('./attendance/AttendancePage.jsx'));
 const IitMail = lazy(() => import('./iitmail/IitMailPage.jsx'));
-const Projects = lazy(() => import('./projects/ProjectsPage.jsx'));
 const Resume = lazy(() => import('./resume/ResumePage.jsx'));
 const Programs = lazy(() => import('./programs/ProgramsPage.jsx'));
 const Today = lazy(() => import('./today/TodayPage.jsx'));
@@ -59,7 +58,6 @@ const ROUTES = {
   '/iit-mail': { Page: IitMail, title: 'IIT Internship Mail \u00b7 OPAI' },
   '/academics': { Page: Academics, title: 'Academics \u00b7 OPAI' },
   '/attendance': { Page: Attendance, title: 'CGPA & Attendance \u00b7 OPAI' },
-  '/projects': { Page: Projects, title: 'Projects \u00b7 OPAI' },
   '/resume': { Page: Resume, title: 'Resume Lab \u00b7 OPAI' },
   '/programs': { Page: Programs, title: 'Programs \u00b7 OPAI' },
   '/today': { Page: Today, title: 'Today \u00b7 OPAI' },
@@ -74,7 +72,7 @@ const ROUTES = {
 const path = window.location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
 const publicPassport = /^\/u\/[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(path);
 /* Pages that no longer exist: send old bookmarks to the menu instead of showing the landing page. */
-if (['/knowledge-graph', '/research', '/radar', '/pricing', '/membership'].includes(path)) { window.location.replace('/menu'); }
+if (['/knowledge-graph', '/research', '/radar', '/pricing', '/membership', '/projects'].includes(path)) { window.location.replace('/menu'); }
 const { Page, title } = publicPassport ? {Page: PublicPassport, title: 'Student Passport · OPAI'} : ROUTES[path] || ROUTES['/'];
 if (publicPassport) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.appendChild(tag); }
 document.title = title;

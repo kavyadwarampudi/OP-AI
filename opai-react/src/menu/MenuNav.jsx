@@ -17,7 +17,6 @@ const GROUPS = [
       { id: 'internship', label: 'IIT Mail', href: '/iit-mail' },
       { id: 'hackathons', label: 'Hackathons', href: '/hackathons' },
       { id: 'programs', label: 'Programs', href: '/programs' },
-      { id: 'projects', label: 'Projects', href: '/projects' },
       { id: 'resume', label: 'Resume Lab', href: '/resume' },
       { id: 'academics', label: 'Academics', href: '/academics' },
       { id: 'attendance', label: 'CGPA & Attendance', href: '/attendance' },
