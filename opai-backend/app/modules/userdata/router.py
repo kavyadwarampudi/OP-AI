@@ -31,13 +31,17 @@ def _check_key(key: str) -> None:
 
 @router.get("")
 def get_all(uid: str = Depends(current_uid), db: Session = Depends(get_db)) -> dict:
-    rows = db.scalars(select(UserData).where(UserData.user_id == uid)).all()
+    rows = db.scalars(select(UserData).where(UserData.user_id == uid, ~UserData.key.startswith('karna:'))).all()
     return {r.key: r.value for r in rows}
 
 
 @router.put("/{key}", status_code=204)
 def put(key: str, body: DataIn, uid: str = Depends(current_uid), db: Session = Depends(get_db)):
     _check_key(key)
+    return store_document(key, body, uid, db)
+
+
+def store_document(key: str, body: DataIn, uid: str, db: Session):
     size = len(json.dumps(body.value, separators=(",", ":")).encode())
     if size > MAX_VALUE:
         raise HTTPException(413, "Too large")
