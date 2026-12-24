@@ -1,9 +1,9 @@
-/* Light / dark mode. Stored in localStorage ('opai-theme'), default dark.
+/* Light / dark mode. Stored in localStorage ('opai-theme'), default light.
    Pages that support it call initTheme() once; ThemeToggle flips it. */
 const KEY = 'opai-theme';
 export function getTheme() {
   try { const s = localStorage.getItem(KEY); if (s === 'light' || s === 'dark') return s; } catch { /* private mode */ }
-  return 'dark';
+  return 'light';
 }
 export function applyTheme(t) {
   const r = document.documentElement;

@@ -8,7 +8,7 @@ export function getInitialMode() {
 
 export function safeNext(value) {
   const page = (value || '').replace(/^\//, '').replace(/\.html$/i, '');
-  return PAGES.has(page) ? page : 'menu';
+  return PAGES.has(page) ? page : 'karna';
 }
 
 // Keep OAuth redirect URLs exact (no extra query parameters needed in Supabase).

@@ -94,6 +94,11 @@ function Ready() {
 
 async function boot() {
   if (window.__opaiRedirecting) return; // being sent to the official address; do not start auth here
+  /* opai.live opens KARNA for signed-in users. Visitors who are not signed in still get the landing page. */
+  if (path === '/' && supabase) {
+    const session = await supabase.auth.getSession().then((r) => r.data?.session, () => null);
+    if (session) { window.location.replace('/karna'); return; }
+  }
   if (!PUBLIC.has(path) && !publicPassport) {
     const { data, error } = supabase ? await supabase.auth.getSession() : { data: null };
     if (error) throw error;

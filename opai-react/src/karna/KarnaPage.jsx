@@ -124,11 +124,17 @@ export default function KarnaPage() {
   const copy = async (m) => { try { await navigator.clipboard.writeText(m.t); setCopied(m.id); setTimeout(() => setCopied(null), 1400); } catch {} };
   const regen = (i) => { const q = msgs.slice(0, i).reverse().find(x => x.r === 'me'); if (q) send(q.t); };
 
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, []);
+
   const showTyping = typing && typing.id === cur;
 
   return (
     <div className="pg-page" style={{ overflow: 'hidden' }}>
-      <div className="pg-bg kr-bg" aria-hidden="true"><ShaderBg /></div>
+      <div className="pg-bg kr-bg" aria-hidden="true"><ShaderBg boost /></div>
       <div className="kr">
         <div className={`kr-scrim${open ? ' open' : ''}`} onClick={() => setOpen(false)} />
         <aside className={`kr-side${open ? ' open' : ''}`} aria-label="Chats">
@@ -150,7 +156,8 @@ export default function KarnaPage() {
 
         <section className="kr-main">
           <div className="kr-bar">
-            <button type="button" className="kr-menu" aria-label="Open chats" onClick={() => setOpen(true)}><Ic d="M4 7h16M4 12h16M4 17h16" /></button>
+            <button type="button" className="kr-menu" aria-label="Chat history" aria-expanded={open} onClick={() => setOpen(true)}><Ic d="M4 7h16M4 12h16M4 17h16" /><span>History</span></button>
+            <button type="button" className="kr-menu" aria-label="New chat" onClick={newChat}><Ic d="M12 5v14M5 12h14" /></button>
             <h1>{chat ? chat.title : 'New chat'}</h1><span className="kr-status"><i />{loading ? 'Loading' : typing ? 'Generating' : 'Groq · KARNA'}</span>
           </div>
 

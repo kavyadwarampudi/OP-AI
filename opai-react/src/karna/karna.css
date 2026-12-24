@@ -117,3 +117,17 @@ html[data-theme=light] .kr-bg{background:radial-gradient(65% 80% at 14% 48%,rgba
   .kr-msg.ai .b{padding:13px 16px 15px}
 }
 @media(prefers-reduced-motion:reduce){.kr-av,.kr-av-generating,.kr-hero-brand{animation:none!important}}
+
+/* ===== History drawer: hidden until the button is pressed, on every screen size ===== */
+.kr{grid-template-columns:minmax(0,1fr)}
+.kr-side{position:fixed;z-index:30;inset:0 auto 0 0;width:min(300px,84vw);transform:translateX(-102%);visibility:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility .35s;background:var(--panel);box-shadow:20px 0 60px -20px var(--shadow)}
+.kr-side.open{transform:none;visibility:visible}
+.kr-scrim.open{display:block;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35)}
+.kr-menu{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:40px;padding:0 11px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel) 70%,transparent);font-size:13px;font-weight:600}
+
+/* ===== Message styling ===== */
+.kr-msg.me .b{background:linear-gradient(135deg,#B4532A,#6D3FA9);color:#fff;font-weight:500;font-size:15.5px;box-shadow:0 14px 30px -14px rgba(150,70,150,.75)}
+.kr-msg.ai .b{border:1.5px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#F2A65A,#8B6BEA 55%,#4FB8AC) border-box;box-shadow:0 22px 48px -28px rgba(139,107,234,.65)}
+.kr-msg.ai .b::before{width:max-content;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.16em;background:linear-gradient(90deg,#E07B39,#7C5CE0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kr-msg .md{font-size:15.5px;line-height:1.8}
+.kr-msg .md strong{background:linear-gradient(transparent 62%,rgba(242,166,90,.35) 62%)}

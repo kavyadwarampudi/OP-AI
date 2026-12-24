@@ -12,21 +12,24 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec2 v_uv;
-uniform float u_time;uniform vec2 u_res;uniform vec2 u_pointer;uniform float u_dark;
+uniform float u_time;uniform vec2 u_res;uniform vec2 u_pointer;uniform float u_dark;uniform float u_boost;
 /* OPAI ribbons: thin light strands that drift and lift toward the pointer */
 void main(){
-  vec2 uv=v_uv;float x=uv.x*u_res.x/max(u_res.y,1.),s=u_time*.14;
+  vec2 uv=v_uv;float x=uv.x*u_res.x/max(u_res.y,1.),s=u_time*mix(.14,.42,u_boost);
   vec3 col=mix(vec3(.976,.966,.950),vec3(.075,.062,.058),u_dark);
   float dx=uv.x-u_pointer.x;float lift=.09*exp(-12.*dx*dx)*(u_pointer.y-.3);
-  for(int i=0;i<5;i++){float k=float(i);
-    float q=abs(uv.y-(.08+k*.045+lift+.085*sin(x*1.5+s+k*.75)+.04*sin(x*3.1-s*1.4+k*1.9)));
+  for(int i=0;i<9;i++){float k=float(i);
+    float on=i<5?1.:u_boost;
+    float q=abs(uv.y-(.08+k*.045+lift+.085*(1.+.6*u_boost)*sin(x*1.5+s+k*.75)+.04*sin(x*3.1-s*1.4+k*1.9)));
     vec3 c=mix(vec3(.95,.55,.30),vec3(.45,.38,.92),clamp(uv.x+.12*sin(s+k),0.,1.));
-    col=mix(col,c,(1.-smoothstep(0.,.005,q))*.34+exp(-q*20.)*.085);}
+    col=mix(col,c,((1.-smoothstep(0.,.005,q))*.34+exp(-q*20.)*.085*(1.+.8*u_boost))*on);
+    float px=fract(u_time*(.05+k*.008)+k*.137)*u_res.x/max(u_res.y,1.);
+    col=mix(col,c,u_boost*on*exp(-q*130.)*exp(-abs(x-px)*14.));}
   col=mix(col,vec3(.30,.68,.64),exp(-3.2*length((uv-vec2(.92,1.02))*vec2(1.4,1.)))*.20);
   gl_FragColor=vec4(col,1.);
 }`;
 
-export default function ShaderBg() {
+export default function ShaderBg({ boost = false }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -59,6 +62,7 @@ export default function ShaderBg() {
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
     const U = (n) => gl.getUniformLocation(prog, n);
     const uTime = U('u_time'), uRes = U('u_res'), uPtr = U('u_pointer'), uDark = U('u_dark');
+    gl.uniform1f(U('u_boost'), boost ? 1 : 0);
 
     const root = document.documentElement;
     const isDark = () => (root.dataset.theme !== 'light' ? 1 : 0);
@@ -115,7 +119,7 @@ export default function ShaderBg() {
       document.removeEventListener('visibilitychange', onVis);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [boost]);
 
   return <canvas ref={ref} className="menu-shader" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />;
 }
