@@ -64,10 +64,8 @@ void main() {
 }
 `;
 
-const detectDark = () =>
-  document.documentElement.classList.contains('dark') ||
-  document.documentElement.getAttribute('data-theme') === 'dark' ||
-  window.matchMedia('(prefers-color-scheme: dark)').matches;
+// The site is light only, whatever the device theme is.
+const detectDark = () => false;
 
 export default function ShaderBackground() {
   const ref = useRef(null);
@@ -76,7 +74,7 @@ export default function ShaderBackground() {
     const style = document.createElement('style');
     style.setAttribute('data-shader-bg', '');
     style.textContent =
-      'html{background:#FDF2E4;}html.dark,html[data-theme="dark"]{background:#0D0C0B;}@media(prefers-color-scheme:dark){html{background:#0D0C0B;}}body,#root{background:transparent !important;}';
+      'html{background:#FDF2E4;}body,#root{background:transparent !important;}';
     document.head.appendChild(style);
 
     const canvas = ref.current;
