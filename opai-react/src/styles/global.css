@@ -271,3 +271,7 @@ footer{border-top:1px solid var(--hair);padding:72px 0 40px;background:var(--can
 
 /* landing navbar: one solid rounded bar */
 header.nav .bar{background:rgba(255,255,255,.9);backdrop-filter:blur(16px);border:1px solid var(--hair);border-radius:18px;padding:10px 14px 10px 20px;box-shadow:0 12px 32px -18px rgba(27,25,23,.35)}
+
+.beacon,.tagpill i{display:none}
+.badge,.chip,.tagpill{border-radius:12px 3px 12px 3px}
+.tagpill{background:var(--as,#FFF1DE);color:var(--ac,#92510E)}

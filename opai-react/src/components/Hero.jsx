@@ -27,7 +27,7 @@ function Cockpit() {
               <h3>Good morning. Here&rsquo;s your day.</h3>
               <p>KARNA merged your classes, deadlines and reminders into one plan.</p>
             </div>
-            <span className="tagpill" style={{ '--ac': '#047857', '--as': '#ECFDF5' }}>
+            <span className="tagpill" style={{ '--ac': '#92510E', '--as': '#FFF1DE' }}>
               <i />Plan ready
             </span>
           </div>

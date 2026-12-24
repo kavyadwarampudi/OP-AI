@@ -8,89 +8,59 @@ void main() {
 `;
 
 const FS = `
-precision mediump float;
+precision highp float;
 uniform float u_time;
 uniform vec2 u_resolution;
 uniform vec2 u_mouse;
 uniform float u_dark;
+uniform float u_scroll;
+uniform float u_k;
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(234.34, 435.345));
-  p += dot(p, p + 34.23);
-  return fract(p.x * p.y);
-}
+mat2 rot(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
 
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  float a = hash21(i);
-  float b = hash21(i + vec2(1.0, 0.0));
-  float c = hash21(i + vec2(0.0, 1.0));
-  float d = hash21(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.5;
-  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-  for (int i = 0; i < 4; i++) {
-    v += a * vnoise(p);
-    p = rot * p * 2.02 + vec2(17.3, 9.2);
-    a *= 0.5;
-  }
-  return v;
+// One tilted orbit with a glowing point travelling around it.
+void orbit(inout vec3 col, vec2 c, vec2 ab, float tilt, float ph, vec3 line, vec3 glow, float strength) {
+  vec2 q = rot(-tilt) * (gl_FragCoord.xy - c);
+  float l = length(q / ab);
+  float d = abs(l - 1.0) * l / max(length(q / (ab * ab)), 0.00001);
+  float ring = 1.0 - smoothstep(0.5 * u_k, 1.8 * u_k, d);
+  float behind = mod(ph - atan(q.y / ab.y, q.x / ab.x), 6.28318);
+  col = mix(col, line, ring * strength);
+  col = mix(col, glow, ring * exp(-behind * 2.2));
+  float r = length(gl_FragCoord.xy - (c + rot(tilt) * (ab * vec2(cos(ph), sin(ph))))) / u_k;
+  col = mix(col, glow, exp(-r * r / 260.0) * 0.85);
+  col = mix(col, vec3(1.0, 0.98, 0.92), 1.0 - smoothstep(3.5, 7.0, r));
 }
 
 void main() {
   vec2 res = max(u_resolution, vec2(1.0));
   vec2 uv = gl_FragCoord.xy / res;
-  float aspect = res.x / res.y;
-  vec2 p = vec2(uv.x * aspect, uv.y) * 1.15;
+  float t = u_time;
 
-  vec2 m = (u_mouse / res - 0.5) * 0.20;
-  float t = u_time * 0.035;
+  vec3 base = mix(vec3(0.992, 0.949, 0.894), vec3(0.060, 0.051, 0.043), u_dark);
+  vec3 sheet = mix(vec3(0.973, 0.866, 0.737), vec3(0.150, 0.108, 0.070), u_dark);
+  vec3 col = base;
 
-  // Domain-warped currents so the sheet breathes without AI glow blobs.
-  vec2 q = vec2(
-    fbm(p + vec2(t * 0.65, t * 0.40) + m),
-    fbm(p + vec2(5.2, 1.3) - vec2(t * 0.50, -t * 0.55) - m * 0.65)
-  );
-  vec2 r = vec2(
-    fbm(p + 1.75 * q + vec2(1.7, 9.2) + t * 0.22),
-    fbm(p + 1.75 * q + vec2(8.3, 2.8) - t * 0.18)
-  );
-  float field = clamp(fbm(p + 1.35 * r), 0.0, 1.0);
+  // Soft layered sheets that drift slowly.
+  for (int i = 0; i < 3; i++) {
+    float n = float(i);
+    float edge = 0.80 - n * 0.31 + 0.09 * sin(uv.x * (3.1 + n) + t * 0.10 + n * 2.1);
+    float y = uv.y - edge;
+    col = mix(col, sheet, smoothstep(-0.002, 0.002, y) * exp(-y * 4.5) * 0.65);
+    col = mix(col, mix(vec3(1.0), sheet, u_dark), exp(-y * y * 9000.0) * 0.35);
+  }
 
-  // Contour bleed: soft editorial wash along the folded noise band.
-  float band = exp(-pow((field - 0.52) * 5.2, 2.0));
+  vec2 m = (u_mouse / res - 0.5) * 14.0 * u_k;
+  vec2 c = vec2(res.x * 0.5, res.y - 340.0 * u_k + u_scroll) + m;
+  float a = max(res.x * 0.43, 330.0 * u_k);
+  vec3 line = mix(vec3(0.83, 0.62, 0.39), vec3(0.52, 0.37, 0.21), u_dark);
+  vec3 glow = vec3(1.0, 0.72, 0.34);
 
-  // LIGHT MODE: warm rag stock + subtle amber marker echo (no muddy brown, no whiteout).
-  vec3 l_base  = vec3(0.835, 0.805, 0.758); // warm cotton shadow
-  vec3 l_mid   = vec3(0.928, 0.912, 0.885); // OPAI paper ground
-  vec3 l_high  = vec3(0.978, 0.972, 0.960); // soft lift
-  vec3 l_bleed = vec3(0.965, 0.855, 0.685); // echoes the "personal" highlight
+  orbit(col, c, vec2(a, a * 0.30), 0.17, t * 0.32, line, glow, 0.75);
+  orbit(col, c, vec2(a * 1.08, a * 0.38), 0.13, t * 0.21 + 2.4, line, glow, 0.45);
+  orbit(col, c, vec2(a * 0.93, a * 0.24), 0.22, t * 0.43 + 4.3, line, glow, 0.30);
 
-  vec3 lightCol = mix(l_base, l_mid, smoothstep(0.22, 0.54, field));
-  lightCol = mix(lightCol, l_high, smoothstep(0.54, 0.86, field));
-  lightCol = mix(lightCol, l_bleed, band * 0.26);
-
-  // DARK MODE: charcoal-espresso stock + muted amber-ochre contour bleed.
-  vec3 d_base  = vec3(0.052, 0.050, 0.048); // deep ink ground
-  vec3 d_mid   = vec3(0.105, 0.100, 0.094); // warm charcoal sheet
-  vec3 d_high  = vec3(0.165, 0.155, 0.142); // lifted graphite
-  vec3 d_bleed = vec3(0.320, 0.225, 0.125); // muted amber-gold bleed
-
-  vec3 darkCol = mix(d_base, d_mid, smoothstep(0.22, 0.54, field));
-  darkCol = mix(darkCol, d_high, smoothstep(0.54, 0.86, field));
-  darkCol = mix(darkCol, d_bleed, band * 0.24);
-
-  vec3 col = mix(lightCol, darkCol, u_dark);
-
-  // Crisp dry tooth so it reads like print stock, not flat CSS.
-  float tooth = (hash21(gl_FragCoord.xy * 1.1) - 0.5) * mix(0.032, 0.024, u_dark);
-  gl_FragColor = vec4(clamp(col + tooth, 0.0, 1.0), 1.0);
+  gl_FragColor = vec4(col, 1.0);
 }
 `;
 
@@ -106,7 +76,7 @@ export default function ShaderBackground() {
     const style = document.createElement('style');
     style.setAttribute('data-shader-bg', '');
     style.textContent =
-      'html{background:#EDE9E0;}html.dark,html[data-theme="dark"]{background:#0D0C0B;}@media(prefers-color-scheme:dark){html{background:#0D0C0B;}}body,#root{background:transparent !important;}';
+      'html{background:#FDF2E4;}html.dark,html[data-theme="dark"]{background:#0D0C0B;}@media(prefers-color-scheme:dark){html{background:#0D0C0B;}}body,#root{background:transparent !important;}';
     document.head.appendChild(style);
 
     const canvas = ref.current;
@@ -119,13 +89,15 @@ export default function ShaderBackground() {
     let uRes = null;
     let uMouse = null;
     let uDark = null;
+    let uScroll = null;
+    let uK = null;
     let w = 1;
     let h = 1;
     let lost = false;
     let darkTarget = detectDark() ? 1 : 0;
     let darkVal = darkTarget;
 
-    const SCALE = 0.5;
+    const SCALE = Math.min(window.devicePixelRatio || 1, 1.25);
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -180,6 +152,8 @@ export default function ShaderBackground() {
       uRes = gl.getUniformLocation(prog, 'u_resolution');
       uMouse = gl.getUniformLocation(prog, 'u_mouse');
       uDark = gl.getUniformLocation(prog, 'u_dark');
+      uScroll = gl.getUniformLocation(prog, 'u_scroll');
+      uK = gl.getUniformLocation(prog, 'u_k');
       return true;
     };
 
@@ -201,6 +175,8 @@ export default function ShaderBackground() {
       gl.uniform2f(uRes, w, h);
       gl.uniform2f(uMouse, mouse.x * w, mouse.y * h);
       gl.uniform1f(uDark, darkVal);
+      gl.uniform1f(uScroll, window.scrollY * SCALE);
+      gl.uniform1f(uK, SCALE);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
 

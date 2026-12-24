@@ -237,3 +237,5 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 @media (max-width:640px){.pj-sync{margin-left:0;width:100%}}
 @media (prefers-reduced-motion:reduce){.pj-sb,.pj-ans,.pj-ghres,.pj-sync::before,.pj-loading i,.pj-dots i,.pj-cur{animation:none}}
+
+.pj-sync::before{width:10px;height:3px;border-radius:1px}

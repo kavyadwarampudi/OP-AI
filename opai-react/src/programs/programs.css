@@ -144,3 +144,5 @@ html[data-theme=light] .pg-chip.open{color:#fff}
   .pg-hint{display:block}
 }
 @media (prefers-reduced-motion:reduce){.pg-bg i,.bar{animation:none}html{scroll-behavior:auto}.pg-go,.pg-track,.pg-back,.pg-tips summary::after{transition:none}}
+
+.pg-chip{border-radius:12px 3px 12px 3px}

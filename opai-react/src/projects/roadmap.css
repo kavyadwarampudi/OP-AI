@@ -71,3 +71,5 @@
   .rm-box2 dl div{grid-template-columns:1fr;gap:2px}
 }
 @media (prefers-reduced-motion:reduce){.rm-bar i,.rm-step,.rm-box{transition:none}}
+
+.rm-count em{border-radius:12px 3px 12px 3px}

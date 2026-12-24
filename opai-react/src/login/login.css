@@ -67,3 +67,5 @@ input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 
 @media (prefers-reduced-motion:reduce){.card{animation:none;opacity:1;transform:none}.beacon{animation:none}*{transition:none!important}}
 
 .g.demo{margin-top:10px;text-decoration:none;border-style:dashed;background:transparent}
+
+.beacon{display:none}

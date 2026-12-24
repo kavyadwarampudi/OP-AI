@@ -284,3 +284,5 @@ html[data-theme=light] .im-add[aria-pressed=true]{color:#fff}
 .im-run:not(.fin) .im-bar2 i{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:60px 100%;background-repeat:no-repeat;animation:im-sheen 1.2s linear infinite}
 @keyframes im-sheen{from{background-position:-60px 0}to{background-position:calc(100% + 60px) 0}}
 @media (prefers-reduced-motion:reduce){.im-gstrip,.im-gmail.primary,.im-run .im-bar2 i{animation:none;transition:none}}
+
+.im-dot{width:10px;height:4px;border-radius:1px;vertical-align:middle}
