@@ -1,9 +1,9 @@
 /* Programs. Same warm palette as the menu and Projects; light theme only. */
-:root{color-scheme:light;--bg:#1A1714;--fg:#F5F2EB;--mute:#CFC8BB;--mute2:#A39B8D;--line:rgba(245,242,235,.12);--line2:rgba(245,242,235,.3);
+html[data-theme=dark]{color-scheme:light;--bg:#1A1714;--fg:#F5F2EB;--mute:#CFC8BB;--mute2:#A39B8D;--line:rgba(245,242,235,.12);--line2:rgba(245,242,235,.3);
   --ga:rgba(255,255,255,.065);--gb:rgba(255,255,255,.012);--hi:rgba(255,255,255,.07);--shadow:rgba(0,0,0,.6);--chip:rgba(245,242,235,.07);
   --danger:#FB7185;--warn:#FBBF24;--ok:#34D399;--b1:rgba(255,178,100,.2);--b2:rgba(110,140,255,.15);--b3:rgba(200,130,255,.15);--ema:#FFE3BD;
   --panel:#201C18;--btn:#F5F2EB;--btnfg:#1A1714;--run:rgba(245,242,235,.22)}
-html:root{color-scheme:light;--bg:#F6F2EA;--fg:#1B1917;--mute:#57514A;--mute2:#6B645A;--line:rgba(27,25,23,.12);--line2:rgba(27,25,23,.3);
+:root,html[data-theme=light]{color-scheme:light;--bg:#F6F2EA;--fg:#1B1917;--mute:#57514A;--mute2:#6B645A;--line:rgba(27,25,23,.12);--line2:rgba(27,25,23,.3);
   --ga:rgba(255,255,255,.85);--gb:rgba(255,255,255,.45);--hi:#fff;--shadow:rgba(60,40,10,.35);--chip:rgba(27,25,23,.06);
   --danger:#BE123C;--warn:#B45309;--ok:#047857;--b1:rgba(255,184,110,.5);--b2:rgba(120,150,255,.3);--b3:rgba(200,150,255,.3);--ema:#C2410C;
   --panel:#FBF8F2;--btn:#1B1917;--btnfg:#F6F2EA;--run:rgba(27,25,23,.2)}
