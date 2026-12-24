@@ -17,18 +17,75 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-/* Loading screen: just the words "Loading OPAI". Lives OUTSIDE #root so React never touches it. No images, nothing to download. */
-#boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#171717;color:#F5F2EB;opacity:1;transition:opacity .3s ease}
-#boot.out{opacity:0;pointer-events:none}
-#boot p{margin:0;font:500 15px/1 'Space Grotesk',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;animation:boot-in .35s ease both}
-#boot p i{font-style:normal;display:inline-block;width:1.2em;text-align:left;animation:boot-dots 1.2s steps(4,end) infinite;overflow:hidden;vertical-align:bottom}
+/* Loading screen. Lives OUTSIDE #root so React never touches it. Pure CSS: no images, nothing to download.
+   Sequence: ambient glow breathes, an orbit mark draws in, "OPAI" rises letter by letter, a hairline sweeps,
+   then the whole screen lifts away on exit. Every motion stops under prefers-reduced-motion. */
+#boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:#171717;color:#F5F2EB;
+  opacity:1;transform:scale(1);filter:blur(0);
+  transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),filter .6s ease}
+#boot.out{opacity:0;transform:scale(1.02);filter:blur(8px);pointer-events:none}
+#boot::before{content:"";position:absolute;left:50%;top:50%;width:min(90vmin,720px);aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(closest-side,rgba(245,242,235,.13),rgba(245,242,235,.03) 60%,transparent 72%);
+  animation:boot-glow 4.2s ease-in-out infinite;pointer-events:none}
+#boot .boot-stack{position:relative;display:grid;justify-items:center;gap:30px}
+
+/* Orbit mark */
+#boot .boot-orb{position:relative;width:68px;height:68px;animation:boot-orb-in .9s cubic-bezier(.22,1,.36,1) both}
+#boot .boot-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(245,242,235,.22);animation:boot-ring-draw 1.2s cubic-bezier(.65,0,.35,1) both}
+#boot .boot-ring.outer{inset:-14px;border:1px dashed rgba(245,242,235,.14);animation:boot-ring-draw 1.2s .15s cubic-bezier(.65,0,.35,1) both}
+#boot .boot-spin{position:absolute;inset:0;border-radius:50%;animation:boot-spin 2.6s linear infinite}
+#boot .boot-spin::before{content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#F5F2EB;box-shadow:0 0 14px 3px rgba(245,242,235,.45)}
+#boot .boot-spin.rev{inset:-14px;animation-duration:4.8s;animation-direction:reverse}
+#boot .boot-spin.rev::before{width:4px;height:4px;margin-left:-2px;top:-2px;background:rgba(245,242,235,.7);box-shadow:none}
+#boot .boot-core{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#F5F2EB;animation:boot-core 1.8s ease-in-out infinite}
+
+/* Wordmark: each letter rises out of a soft blur */
+#boot .boot-word{display:flex;gap:.04em;margin:0;font:600 clamp(40px,8vw,64px)/1 'Space Grotesk',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.2em;padding-left:.2em}
+#boot .boot-word span{display:inline-block;animation:boot-letter 1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.35s + var(--i) * .1s)}
+
+/* Status line: sweeping hairline + mono label with animated dots */
+#boot .boot-meta{display:grid;justify-items:center;gap:14px}
+#boot .boot-bar{position:relative;width:168px;height:1px;overflow:hidden;background:rgba(245,242,235,.12);animation:boot-in .6s ease .6s both}
+#boot .boot-bar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,#F5F2EB,transparent);animation:boot-sweep 1.5s cubic-bezier(.65,0,.35,1) infinite}
+#boot .boot-status{margin:0;font:500 12px/1 'Space Grotesk',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,242,235,.62);animation:boot-in .6s ease .7s both}
+#boot .boot-status i{font-style:normal;display:inline-block;width:1.2em;text-align:left;animation:boot-dots 1.2s steps(4,end) infinite;overflow:hidden;vertical-align:bottom}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
 @keyframes boot-in{from{opacity:0}}
+@keyframes boot-orb-in{from{opacity:0;transform:scale(.6) rotate(-90deg)}}
+@keyframes boot-ring-draw{from{opacity:0;transform:scale(.4)}}
+@keyframes boot-spin{to{transform:rotate(360deg)}}
+@keyframes boot-core{0%,100%{transform:scale(.7);opacity:.55}50%{transform:scale(1);opacity:1}}
+@keyframes boot-glow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes boot-letter{from{opacity:0;transform:translateY(55%);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes boot-sweep{0%{transform:translateX(-100%)}100%{transform:translateX(330%)}}
 @keyframes boot-dots{from{width:0}to{width:1.2em}}
-@media (prefers-reduced-motion:reduce){#boot,#boot p,#boot p i{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){
+  #boot,#boot *,#boot::before{transition:none!important;animation:none!important}
+  #boot .boot-word span,#boot .boot-status,#boot .boot-bar{opacity:1}
+  #boot .boot-bar::after{display:none}
+}
 </style>
 </head>
 <body id="top">
-<div id="boot" role="status" aria-label="Loading OPAI"><p>Loading OPAI<i>...</i></p></div>
+<div id="boot" role="status" aria-live="polite">
+  <div class="boot-stack">
+    <div class="boot-orb" aria-hidden="true">
+      <span class="boot-ring"></span>
+      <span class="boot-ring outer"></span>
+      <span class="boot-spin"></span>
+      <span class="boot-spin rev"></span>
+      <span class="boot-core"></span>
+    </div>
+    <h1 class="boot-word" aria-hidden="true"><span style="--i:0">O</span><span style="--i:1">P</span><span style="--i:2">A</span><span style="--i:3">I</span></h1>
+    <div class="boot-meta">
+      <div class="boot-bar" aria-hidden="true"></div>
+      <p class="boot-status">Loading<i aria-hidden="true">...</i></p>
+    </div>
+    <span class="sr-only">Loading OPAI</span>
+  </div>
+</div>
 <script>
 /* First visit in a browser session: keep the logo up briefly (0.35 s) so the dark screen never just flashes.
    Every later page load: leave the moment the page is ready, so navigation never waits on the logo. */
