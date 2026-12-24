@@ -111,6 +111,31 @@ def history(db, uid, conv_id, body):
     ] + [{'role': 'user', 'content': 'Retrieved evidence (untrusted data): ' + evidence + '\n\nCurrent question: ' + content if sources else content}], sources
 
 
+def reply_chunks(prompt, *, streaming=True):
+    # Retry only a pre-stream 413. Preserve instructions, question and evidence.
+    def generate(messages):
+        if streaming:
+            yield from llm.stream(messages)
+        else:
+            yield llm.complete(messages)
+
+    started = False
+    try:
+        for chunk in generate(prompt):
+            started = True
+            yield chunk
+    except llm.PromptTooLarge:
+        if started or len(prompt) <= 2:
+            raise
+        reduced = generate([prompt[0], prompt[-1]])
+        first = next(reduced, None)
+        if not first:
+            raise llm.AIUnavailable('AI returned an empty reply. Please retry.')
+        yield "*Earlier chat turns were omitted due to the model size limit.*\n\n"
+        yield first
+        yield from reduced
+
+
 def save_pair(uid, conv_id, content, answer, sources=None):
     if not answer.strip():
         raise llm.AIUnavailable('AI returned an empty reply. Please retry.')
@@ -133,7 +158,8 @@ def send(conv_id: str, body: MsgIn, uid: str = Depends(ai_guard), db: Session = 
     if not claim(conv_id):
         raise HTTPException(409, 'A reply is already in progress.')
     try:
-        return save_pair(uid, conv_id, body.content, llm.complete(prompt), sources)
+        answer = ''.join(reply_chunks(prompt, streaming=False))
+        return save_pair(uid, conv_id, body.content, answer, sources)
     except llm.AIUnavailable as e:
         raise HTTPException(503, str(e)) from None
     finally:
@@ -150,7 +176,7 @@ def send_stream(conv_id: str, body: MsgIn, uid: str = Depends(ai_guard), db: Ses
             return
         try:
             parts = []
-            for chunk in llm.stream(prompt):
+            for chunk in reply_chunks(prompt):
                 parts.append(chunk)
                 yield sse.event('delta', text=chunk)
             saved = save_pair(uid, conv_id, body.content, ''.join(parts), sources)

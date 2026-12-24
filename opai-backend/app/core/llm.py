@@ -7,12 +7,17 @@ class AIUnavailable(Exception):
     pass
 
 
+class PromptTooLarge(AIUnavailable):
+    pass
+
+
 def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
     s = get_settings()
-    providers = [(s.groq_api_key, model or s.groq_model, 'https://api.groq.com/openai/v1')]  # model=: e.g. the vision model for photos
+    key = s.groq_api_key.strip()
+    if not key:
+        raise AIUnavailable('AI is not configured. Ask the administrator to set GROQ_API_KEY.')
+    providers = [(key, model or s.groq_model, 'https://api.groq.com/openai/v1')]  # model=: e.g. the vision model for photos
     for key, model, base in providers:
-        if not key:
-            continue
         emitted = False
         try:
             payload = {'model': model, 'messages': messages, 'stream': True, 'temperature': 0.3, 'max_tokens': max_tokens}
@@ -43,6 +48,19 @@ def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
                                 raise AIUnavailable()
                     if emitted and finished:
                         return
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            if status == 413:
+                raise PromptTooLarge('Request too large. Shorten the question or deselect sources.') from None
+            if status in (401, 403):
+                raise AIUnavailable('Groq rejected the server credentials or permissions. Contact the administrator.') from None
+            if status == 404:
+                raise AIUnavailable('Groq model unavailable. Ask the administrator to check the configured model.') from None
+            if status == 429:
+                raise AIUnavailable('Groq usage limit reached. Please try again later.') from None
+            raise AIUnavailable(f'Groq request failed (HTTP {status}). Please try again later.') from None
+        except httpx.TimeoutException:
+            raise AIUnavailable('AI response timed out. Please retry.') from None
         except (httpx.HTTPError, ValueError, TypeError, AttributeError, AIUnavailable):
             if emitted:
                 raise AIUnavailable('AI response interrupted. Please retry.') from None

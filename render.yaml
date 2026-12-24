@@ -75,11 +75,11 @@ services:
       - key: R2_BUCKET
         sync: false
 
-      # Add GROQ_API_KEY and/or GEMINI_API_KEY in the backend dashboard.
+      # Set the Groq secret on the backend for KARNA and Academics.
+      - key: GROQ_API_KEY
+        sync: false
       # Model IDs can be overridden there; do not set provider keys on the static site.
       - key: GROQ_MODEL
         value: llama-3.3-70b-versatile
       - key: GROQ_VISION_MODEL      # reads timetable photos; check console.groq.com/docs/vision if Groq retires it
         value: qwen/qwen3.6-27b
-      - key: GEMINI_MODEL
-        value: gemini-2.5-flash
