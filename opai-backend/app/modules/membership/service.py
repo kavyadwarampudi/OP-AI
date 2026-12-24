@@ -55,6 +55,7 @@ def consume_ai(uid):
     with SessionLocal.begin() as db:
         plan = PLANS[effective(db, uid, at)[0]]
         charge(db, uid, 'ai_day', day, min(plan['ai_day'],get_settings().ai_per_day))
+    return day
 
 def reserve_email(uid):
     if not get_settings().membership_enabled:
@@ -86,3 +87,15 @@ def lock_storage(db, uid):
         db.execute(text('select pg_advisory_xact_lock(hashtextextended(:key, 0))'), {'key':'opai-storage:'+uid})
     else:
         db.execute(text('BEGIN IMMEDIATE'))
+
+
+def refund_ai(uid, day):
+    """Return one failed reservation to its original UTC billing period."""
+    if day is None:
+        return
+    from sqlalchemy import update
+    with SessionLocal.begin() as db:
+        db.execute(update(UsageCounter).where(
+            UsageCounter.user_id == uid, UsageCounter.metric == 'ai_day',
+            UsageCounter.period == day, UsageCounter.used > 0,
+        ).values(used=UsageCounter.used - 1))

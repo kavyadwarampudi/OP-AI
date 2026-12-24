@@ -2,6 +2,10 @@ from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+DEFAULT_CHAT_MODEL = "openai/gpt-oss-120b"
+DEFAULT_VISION_MODEL = "qwen/qwen3.8-27b"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -30,9 +34,9 @@ class Settings(BaseSettings):
     gmail_daily_cap: int = 30
 
     groq_api_key: str = ""
-    groq_model: str = "openai/gpt-oss-120b"
+    groq_model: str = DEFAULT_CHAT_MODEL
     # Reads photos (timetables). Groq changes its vision models often: set GROQ_VISION_MODEL if this one is retired.
-    groq_vision_model: str = "qwen/qwen3.8-27b"
+    groq_vision_model: str = DEFAULT_VISION_MODEL
     github_token: str = ""  # optional, read-only public access; lifts GitHub's 60 requests/hour per-IP limit for repo import
     karna_semantic: bool = False
     llm_timeout_s: float = 60.0

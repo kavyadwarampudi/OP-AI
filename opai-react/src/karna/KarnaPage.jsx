@@ -87,25 +87,32 @@ export default function KarnaPage() {
     if (!v || active.current || loading) return;
     if (v.length > 8000) { setError('Message is too long (8,000 characters maximum).'); return; }
     const controller = new AbortController(); active.current = controller;
-    let id = cur;
-    setText(''); setError('');
+    const id = cur;
+    if (q == null) setText('');
+    setError('');
     setTyping({ id, question: v, full: '', shown: 0 });
     try {
-      if (!id) {
-        const c = await api('/karna/conversations', { method: 'POST' });
-        id = c.id; setCur(id); setChats(p => [{ ...c, msgs: [] }, ...p]);
-        setTyping(p => ({ ...p, id }));
-      }
-      const result = await stream(`/karna/conversations/${id}/stream`, { content: v, knowledge, memory, workspace_context: context, local_date: localDate() }, chunk => {
+      const path = id ? `/karna/conversations/${id}/stream` : '/karna/conversations/stream';
+      const result = await stream(path, {
+        content: v, knowledge, memory, workspace_context: context, local_date: localDate(),
+        last_message_id: msgs.at(-1)?.id ?? null,
+      }, chunk => {
         setTyping(p => p ? { ...p, full: p.full + chunk, shown: p.shown + chunk.length } : p);
       }, controller.signal);
       const pair = result.messages.map(normalize);
-      setChats(p => p.map(c => c.id === id ? { ...c, title: c.title === 'New chat' ? v.slice(0,60) : c.title, msgs: [...c.msgs, ...pair] } : c));
+      if (!id) {
+        const created = { id: result.conversation_id, title: Array.from(v).slice(0, 60).join(''), msgs: pair };
+        setChats(p => [created, ...p]);
+        setCur(created.id);
+      } else {
+        setChats(p => p.map(c => c.id === id ? { ...c, msgs: [...c.msgs, ...pair] } : c));
+      }
     } catch (e) {
-      setText(v); setError(controller.signal.aborted ? 'Reply stopped. Reopen the conversation to check saved messages.' : e.message);
+      setText(draft => draft || v);
+      setError(controller.signal.aborted ? 'Reply stopped. Refresh to check whether it finished saving.' : e.message);
     } finally { active.current = null; setTyping(null); }
   };
-  const onKey = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  const onKey = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !active.current) { e.preventDefault(); send(); } };
   const newChat = () => { if (active.current || loading) return; setCur(null); setText(''); setError(''); setOpen(false); ta.current?.focus(); };
   const pick = async (id) => {
     if (active.current || loading) return;
