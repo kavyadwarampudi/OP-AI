@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     gmail_daily_cap: int = 30
 
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     # Reads photos (timetables). Groq changes its vision models often: set GROQ_VISION_MODEL if this one is retired.
     groq_vision_model: str = "qwen/qwen3.6-27b"
     github_token: str = ""  # optional, read-only public access; lifts GitHub's 60 requests/hour per-IP limit for repo import
