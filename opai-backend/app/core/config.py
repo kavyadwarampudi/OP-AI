@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     gmail_daily_cap: int = 30
 
     groq_api_key: str = ""
+    brave_search_api_key: str = ""
     groq_model: str = DEFAULT_CHAT_MODEL
     # Reads photos (timetables). Groq changes its vision models often: set GROQ_VISION_MODEL if this one is retired.
     groq_vision_model: str = DEFAULT_VISION_MODEL

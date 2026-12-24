@@ -135,3 +135,19 @@ html[data-theme=light] .kr-bg{background:radial-gradient(65% 80% at 14% 48%,rgba
 .kr-space{flex:none;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;background:var(--btn);color:var(--btnfg);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
 .kr-space:hover{opacity:.85}
 @media(max-width:520px){.kr-status{display:none}.kr-menu span{display:none}}
+
+.kr-profile{margin:auto;width:min(440px,92vw);max-height:88dvh;overflow:auto;padding:24px;border-radius:22px;border:1px solid var(--line2);background:var(--panel);color:var(--fg)}
+.kr-profile::backdrop{background:#0008;backdrop-filter:blur(6px)}
+.kr-profile header,.kr-profile footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kr-profile h2{font-size:20px;margin:0}
+.kr-profile p,.kr-web{font-size:13px;line-height:1.5;color:var(--mute);margin:12px auto}
+.kr-profile form,.kr-profile label,.kr-web{display:grid;gap:8px;text-align:left}
+.kr-profile form{gap:16px;font-size:14px}
+.kr-profile :is(button,input,select,textarea){color:inherit;font:inherit;background:var(--chip);border:1px solid var(--line2);border-radius:12px;padding:10px;min-width:0}
+.kr-profile option{background:var(--panel)}
+.kr-profile button{cursor:pointer}
+.kr-profile footer button:last-child{color:var(--panel);background:var(--fg)}
+.kr-web{max-width:980px}
+.kr-sources a{color:inherit;text-decoration:underline}
+.kr-acts{flex-wrap:wrap}
+.kr-acts button[aria-pressed=true],.kr-tools button[aria-pressed=true]{background:var(--fg);color:var(--panel)}
