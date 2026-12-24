@@ -48,3 +48,14 @@ test('respects stop before the request begins', async t => {
   setup(t, []);
   await assert.rejects(send(() => {}, AbortSignal.abort()), { name: 'AbortError' });
 });
+
+test('stop discards already buffered deltas and completion', async t => {
+  setup(t, [first + first + end]);
+  const controller = new AbortController();
+  const parts = [];
+  await assert.rejects(send(text => {
+    parts.push(text);
+    controller.abort();
+  }, controller.signal), { name: 'AbortError' });
+  assert.deepEqual(parts, ['hi']);
+});

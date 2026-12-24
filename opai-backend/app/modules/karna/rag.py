@@ -13,7 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from ...core.auth import current_uid
 from ...core.config import get_settings
-from ...core.ratelimit import ai_guard
+from ...core.ratelimit import upload_guard
 from ...db import get_db
 from ...models import KnowledgeSource, Message, Conversation
 
@@ -93,7 +93,7 @@ def library(uid: str=Depends(current_uid),db: Session=Depends(get_db)):
     return [meta(s) for s in db.scalars(select(KnowledgeSource).where(KnowledgeSource.user_id==uid).order_by(KnowledgeSource.created_at.desc())).all()]
 
 @router.post('',status_code=201)
-def add(body:SourceIn,uid:str=Depends(ai_guard),db:Session=Depends(get_db)):
+def add(body:SourceIn,uid:str=Depends(upload_guard),db:Session=Depends(get_db)):
     try:
         if (body.text is None)==(body.file_base64 is None): raise ValueError('Provide one file or text.')
         if body.text is not None: pages=[(None,body.text)]
