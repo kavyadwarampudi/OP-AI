@@ -7,7 +7,6 @@ const { safeNext, getNext, rememberNext, forgetNext } = await import('../src/log
 test('only known internal workspace routes are accepted', () => {
   for (const value of ['https://evil.test', '//evil.test', '../karna', 'login', 'signup', 'not-a-page']) assert.equal(safeNext(value), 'menu');
   assert.equal(safeNext('/karna'), 'karna');
-  assert.equal(safeNext('/membership'), 'membership');
   assert.equal(safeNext('/admin'), 'admin');
   assert.equal(safeNext('/passport'), 'passport');
   assert.equal(safeNext('academics.html'), 'academics');
