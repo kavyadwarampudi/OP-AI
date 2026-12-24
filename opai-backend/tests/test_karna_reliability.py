@@ -66,3 +66,40 @@ def test_large_chat_retries_without_old_turns(c, monkeypatch, endpoint):
     assert 'omitted' in result.text
     assert prompts[2] == [prompts[1][0], prompts[1][-1]]
     assert len(c.get(url + '/messages', headers=A).json()) == 4
+
+
+@pytest.mark.parametrize('status,code', [(400, 'model_decommissioned'), (404, 'model_not_found'), (200, None)])
+def test_legacy_chat_model(c, monkeypatch, status, code):
+    ratelimit._hits.clear()
+    legacy = 'llama-3.3-70b-versatile'
+    monkeypatch.setattr(get_settings(), 'groq_model', legacy)
+    requests = []
+
+    def reply(req):
+        requests.append(json.loads(req.content))
+        if len(requests) == 1 and code:
+            return httpx.Response(status, json={'error': {'code': code}})
+        return httpx.Response(200, text='data: {"choices":[{"delta":{"content":"Hello!"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n')
+
+    provider(monkeypatch, reply)
+    cid = c.post('/karna/conversations', headers=A).json()['id']
+    url = f'/karna/conversations/{cid}'
+    result = c.post(url + '/stream', headers=A, json={'content': 'hlo'})
+    assert '"type": "done"' in result.text
+    assert [p['model'] for p in requests] == ([legacy, 'openai/gpt-oss-120b'] if code else [legacy])
+    assert requests[0]['messages'] == requests[-1]['messages']
+    assert [m['content'] for m in c.get(url + '/messages', headers=A).json()] == ['hlo', 'Hello!']
+
+
+def test_invalid_request_does_not_change_models(monkeypatch):
+    monkeypatch.setattr(get_settings(), 'groq_model', 'llama-3.3-70b-versatile')
+    calls = []
+
+    def reject(req):
+        calls.append(req)
+        return httpx.Response(400, json={'error': {'code': 'invalid_request'}})
+
+    provider(monkeypatch, reject)
+    with pytest.raises(llm.AIUnavailable, match='HTTP 400'):
+        llm.complete([{'role': 'user', 'content': 'hlo'}])
+    assert len(calls) == 1

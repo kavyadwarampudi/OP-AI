@@ -1,7 +1,12 @@
 """Server-only Groq adapter. Never commit incomplete output."""
-import httpx
 import json
-from .config import get_settings
+import logging
+
+import httpx
+
+from .config import DEFAULT_CHAT_MODEL, get_settings
+
+log = logging.getLogger(__name__)
 
 class AIUnavailable(Exception):
     pass
@@ -16,15 +21,33 @@ def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
     key = s.groq_api_key.strip()
     if not key:
         raise AIUnavailable('AI is not configured. Ask the administrator to set GROQ_API_KEY.')
-    providers = [(key, model or s.groq_model, 'https://api.groq.com/openai/v1')]  # model=: e.g. the vision model for photos
-    for key, model, base in providers:
+    selected = (model or s.groq_model).strip() or DEFAULT_CHAT_MODEL
+    # Preserve active enterprise deployments and explicit vision overrides.
+    candidates = [selected]
+    if model is None and selected == 'llama-3.3-70b-versatile':
+        candidates.append(DEFAULT_CHAT_MODEL)
+    base = 'https://api.groq.com/openai/v1'
+    for index, model in enumerate(candidates):
+        unavailable_model = False
         emitted = False
         try:
             payload = {'model': model, 'messages': messages, 'stream': True, 'temperature': 0.3, 'max_tokens': max_tokens}
+            if model == 'openai/gpt-oss-120b':
+                payload['reasoning_effort'] = 'low'
             if json_mode:
                 payload['response_format'] = {'type': 'json_object'}
             with httpx.Client(timeout=s.llm_timeout_s) as client:
                 with client.stream('POST', base + '/chat/completions', json=payload, headers={'Authorization': f'Bearer {key}'}) as response:
+                    if response.status_code in (400, 404):
+                        response.read()
+                        try:
+                            code = response.json().get('error', {}).get('code')
+                        except (ValueError, AttributeError):
+                            code = None
+                        unavailable_model = code in ('model_decommissioned', 'model_not_found') or response.status_code == 404
+                        if unavailable_model and index + 1 < len(candidates):
+                            log.warning('Legacy Groq model unavailable. Update GROQ_MODEL to %s', DEFAULT_CHAT_MODEL)
+                            continue
                     response.raise_for_status()
                     finished = False
                     for line in response.iter_lines():
@@ -54,7 +77,7 @@ def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
                 raise PromptTooLarge('Request too large. Shorten the question or deselect sources.') from None
             if status in (401, 403):
                 raise AIUnavailable('Groq rejected the server credentials or permissions. Contact the administrator.') from None
-            if status == 404:
+            if unavailable_model:
                 raise AIUnavailable('Groq model unavailable. Ask the administrator to check the configured model.') from None
             if status == 429:
                 raise AIUnavailable('Groq usage limit reached. Please try again later.') from None

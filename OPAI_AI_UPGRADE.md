@@ -61,7 +61,7 @@ macOS/Linux: use `python3 -m venv .venv && source .venv/bin/activate` and `cp .e
 | Variable | Where | Purpose |
 |---|---|---|
 | `GROQ_API_KEY` | Backend | Required for AI generation. Only Groq is used. |
-| `GROQ_MODEL` | Backend | Default `llama-3.3-70b-versatile`. Override to match your account. |
+| `GROQ_MODEL` | Backend | Default `openai/gpt-oss-120b`. Override to match your account. |
 | `AI_PER_MINUTE` / `AI_PER_DAY` | Backend | Defaults `12` / `300`. Process-local rolling limits. |
 | Supabase, database, R2, Gmail, frontend origin | Backend | Keep your existing values (see `.env.example`). |
 | Supabase URL + publishable key | Frontend | See `opai-react/.env.example`. |
