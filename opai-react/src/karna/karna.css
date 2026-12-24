@@ -131,3 +131,7 @@ html[data-theme=light] .kr-bg{background:radial-gradient(65% 80% at 14% 48%,rgba
 .kr-msg.ai .b::before{width:max-content;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.16em;background:linear-gradient(90deg,#E07B39,#7C5CE0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .kr-msg .md{font-size:15.5px;line-height:1.8}
 .kr-msg .md strong{background:linear-gradient(transparent 62%,rgba(242,166,90,.35) 62%)}
+
+.kr-space{flex:none;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;background:var(--btn);color:var(--btnfg);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.kr-space:hover{opacity:.85}
+@media(max-width:520px){.kr-status{display:none}.kr-menu span{display:none}}

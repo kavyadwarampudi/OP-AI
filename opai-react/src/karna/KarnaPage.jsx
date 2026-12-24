@@ -159,14 +159,14 @@ export default function KarnaPage() {
               </div>
             ))}
           </div>
-          <div className="kr-foot"><a className="kr-back" href="/menu">&larr; Back to menu</a></div>
+          <div className="kr-foot"><a className="kr-back" href="/menu">&larr; OPAI Space</a></div>
         </aside>
 
         <section className="kr-main">
           <div className="kr-bar">
             <button type="button" className="kr-menu" aria-label="Chat history" aria-expanded={open} onClick={() => setOpen(true)}><Ic d="M4 7h16M4 12h16M4 17h16" /><span>History</span></button>
             <button type="button" className="kr-menu" aria-label="New chat" onClick={newChat}><Ic d="M12 5v14M5 12h14" /></button>
-            <h1>{chat ? chat.title : 'New chat'}</h1><span className="kr-status"><i />{loading ? 'Loading' : typing ? 'Generating' : 'Groq · KARNA'}</span>
+            <h1>{chat ? chat.title : 'New chat'}</h1><span className="kr-status"><i />{loading ? 'Loading' : typing ? 'Generating' : 'Groq · KARNA'}</span><a className="kr-space" href="/menu">OPAI Space</a>
           </div>
 
           <div className="kr-scroll" ref={scroller}>

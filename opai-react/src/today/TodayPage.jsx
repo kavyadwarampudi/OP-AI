@@ -118,7 +118,7 @@ export default function TodayPage() {
       <div className="pg-bg" aria-hidden="true"><ShaderBg /></div>
       <div className="pg-wrap">
         <div className="pg-top">
-          <a className="pg-back" href="/menu">&larr; Menu</a>
+          <a className="pg-back" href="/menu">&larr; OPAI Space</a>
           <div className="pg-title">Today<span>{now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
           <ThemeToggle />
         </div>

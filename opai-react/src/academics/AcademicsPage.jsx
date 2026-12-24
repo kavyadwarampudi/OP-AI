@@ -460,7 +460,7 @@ export default function AcademicsPage() {
             <>
               <div className="ac-away" onClick={() => setMenuOpen(false)} />
               <div className="ac-drop" role="menu">
-                <a href="/menu" role="menuitem"><I k="home" />Back to menu</a>
+                <a href="/menu" role="menuitem"><I k="home" />Back to OPAI Space</a>
                 <button type="button" role="menuitem" onClick={exportMd} disabled={!units.length}><I k="dl" />Export study pack</button>
                 <button type="button" role="menuitem" onClick={reset}><I k="reset" />New subject</button>
               </div>

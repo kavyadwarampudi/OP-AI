@@ -69,7 +69,7 @@ export default function AccountPage() {
   const email = user?.email || profile?.email || '';
   const display = profile?.display_name || user?.user_metadata?.full_name || email || 'Your account';
   return <div className="pg-page ac-page"><div className="pg-bg" aria-hidden="true"><ShaderBg /></div><main className="pg-wrap ac-wrap">
-    <header className="pg-top"><a className="pg-back" href="/menu">← Menu</a><div className="pg-title">OPAI <span>Personal workspace</span></div><a className="pg-back" href={profilePage ? '/settings' : '/profile'}>{profilePage ? 'Settings' : 'Profile'}</a></header>
+    <header className="pg-top"><a className="pg-back" href="/menu">← OPAI Space</a><div className="pg-title">OPAI <span>Personal workspace</span></div><a className="pg-back" href={profilePage ? '/settings' : '/profile'}>{profilePage ? 'Settings' : 'Profile'}</a></header>
     <div className="pg-hero ac-hero"><div className="ac-kicker">YOUR ACCOUNT</div><h1>{profilePage ? 'My profile' : 'Account settings'}</h1><p>{profilePage ? 'Manage your identity across OPAI.' : 'Manage your preferences, connected services and personal data.'}</p></div>
     <nav className="ac-tabs" aria-label="Account pages"><a href="/profile" aria-current={profilePage ? 'page' : undefined}>Profile</a><a href="/settings" aria-current={!profilePage ? 'page' : undefined}>Settings</a></nav>
     <Notice notice={notice}/>

@@ -9,7 +9,7 @@ export default function AppNav({ path }) {
       <nav aria-label="Main">
         {LINKS.map(([href, label]) => <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
       </nav>
-      <a className="appnav-all" href="/menu">All spaces</a>
+      <a className="appnav-all" href="/menu">OPAI Space</a>
     </header>
   );
 }

@@ -52,7 +52,7 @@ export default function RadarPage() {
   return <div className="pg-page radar-page">
     <div className="pg-bg" aria-hidden="true"><ShaderBg /></div>
     <main className="pg-wrap">
-      <header className="pg-top"><a className="pg-back" href="/menu">← Menu</a><div className="pg-title">Opportunity Radar<span>OPAI · Career intelligence</span></div><ThemeToggle/></header>
+      <header className="pg-top"><a className="pg-back" href="/menu">← OPAI Space</a><div className="pg-title">Opportunity Radar<span>OPAI · Career intelligence</span></div><ThemeToggle/></header>
       <div className="pg-hero"><h1>Find your next opportunity.</h1><p className="pg-lede">Explore programs, competitions and hackathons from the OPAI catalog. Match interests and optionally use your saved resume to find relevant entries.</p></div>
       <div className="radar-links"><a href="/iit-mail">Research outreach directory ↗</a><a href="/programs">Programs ↗</a><a href="/hackathons">Hackathons ↗</a><a href="/resume">Update skills ↗</a></div>
       <form className="pg-card radar-controls" onSubmit={e=>{e.preventDefault();load(filters);}}>

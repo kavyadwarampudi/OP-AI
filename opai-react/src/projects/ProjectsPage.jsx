@@ -203,7 +203,7 @@ export default function ProgramsPage() {
       <div className="pg-bg" aria-hidden="true"><ShaderBg /></div>
       <div className="pg-wrap">
         <div className="pg-top">
-          <a className="pg-back" href="/menu">&larr; Menu</a>
+          <a className="pg-back" href="/menu">&larr; OPAI Space</a>
           <div className="pg-title">Programs<span>The big ones, biggest first</span></div>
           <ThemeToggle />
         </div>

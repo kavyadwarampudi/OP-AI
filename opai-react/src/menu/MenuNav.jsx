@@ -5,7 +5,7 @@ import './menuNav.css';
 /* ---------- menu data. Change hrefs here when the other pages are converted. ---------- */
 const GROUPS = [
   {
-    label: 'Menu',
+    label: 'OPAI Space',
     items: [
       { id: 'today', label: 'Today', href: '/today' },
       { id: 'karna', label: 'KARNA', href: '/karna' },
