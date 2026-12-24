@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
     # Reads photos (timetables). Groq changes its vision models often: set GROQ_VISION_MODEL if this one is retired.
-    groq_vision_model: str = "qwen/qwen3.6-27b"
+    groq_vision_model: str = "qwen/qwen3.8-27b"
     github_token: str = ""  # optional, read-only public access; lifts GitHub's 60 requests/hour per-IP limit for repo import
     karna_semantic: bool = False
     llm_timeout_s: float = 60.0

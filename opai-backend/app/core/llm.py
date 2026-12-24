@@ -1,15 +1,24 @@
 """Server-only Groq adapter. Never commit incomplete output."""
 import httpx
 import json
+import logging
 from .config import get_settings
 
 class AIUnavailable(Exception):
     pass
 
 
+# Used when the configured model is gone (Groq answers 404), e.g. an old GROQ_MODEL left in Render.
+FALLBACK_MODEL = 'openai/gpt-oss-120b'
+FALLBACK_VISION_MODEL = 'qwen/qwen3.8-27b'
+
+
 def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
     s = get_settings()
-    providers = [(s.groq_api_key, model or s.groq_model, 'https://api.groq.com/openai/v1')]  # model=: e.g. the vision model for photos
+    wanted = model or s.groq_model
+    backup = FALLBACK_VISION_MODEL if model else FALLBACK_MODEL  # model= is only passed for photos
+    names = dict.fromkeys([wanted, backup])
+    providers = [(s.groq_api_key, name, 'https://api.groq.com/openai/v1') for name in names]
     for key, model, base in providers:
         if not key:
             continue
@@ -43,9 +52,12 @@ def stream(messages, *, json_mode=False, max_tokens=4096, model=None):
                                 raise AIUnavailable()
                     if emitted and finished:
                         return
-        except (httpx.HTTPError, ValueError, TypeError, AttributeError, AIUnavailable):
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError, AIUnavailable) as error:
+            logging.getLogger('opai').warning('AI request failed for model %s: %s', model, type(error).__name__)
             if emitted:
                 raise AIUnavailable('AI response interrupted. Please retry.') from None
+            if not (isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 404):
+                break
         if emitted:
             raise AIUnavailable('AI response interrupted. Please retry.')
     raise AIUnavailable('AI is unavailable. Check provider configuration or try again later.')
