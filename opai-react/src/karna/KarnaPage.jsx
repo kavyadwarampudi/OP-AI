@@ -130,6 +130,14 @@ export default function KarnaPage() {
     return () => window.removeEventListener('keydown', esc);
   }, []);
 
+  /* A prompt typed on the landing page before logging in: send it once the chat list has loaded. */
+  useEffect(() => {
+    if (loading) return;
+    let q = null;
+    try { q = sessionStorage.getItem('karna-pending'); sessionStorage.removeItem('karna-pending'); } catch { /* storage blocked */ }
+    if (q) send(q);
+  }, [loading]);
+
   const showTyping = typing && typing.id === cur;
 
   return (

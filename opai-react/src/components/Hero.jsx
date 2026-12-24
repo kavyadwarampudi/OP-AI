@@ -1,4 +1,5 @@
 import Reveal from './Reveal.jsx';
+import KarnaAsk from './KarnaAsk.jsx';
 import HeroTerminal from './HeroTerminal.jsx';
 import { HERO_SIDEBAR, HERO_CARDS } from '../data/content.js';
 
@@ -74,6 +75,8 @@ export default function Hero() {
           OPAI brings your exams, projects, internships, resume and daily plan into one workspace.
           Ask KARNA in plain language, then approve anything important before it happens.
         </Reveal>
+
+        <KarnaAsk />
 
         <Reveal className="ctas">
           <a className="btn p" href="/signup">Get started free <span aria-hidden="true">&rarr;</span></a>
