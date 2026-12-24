@@ -88,7 +88,8 @@ export default function KarnaPage() {
     if (v.length > 8000) { setError('Message is too long (8,000 characters maximum).'); return; }
     const controller = new AbortController(); active.current = controller;
     let id = cur;
-    setText(''); setError('');
+    if (q == null) setText('');
+    setError('');
     setTyping({ id, question: v, full: '', shown: 0 });
     try {
       if (!id) {
@@ -102,10 +103,11 @@ export default function KarnaPage() {
       const pair = result.messages.map(normalize);
       setChats(p => p.map(c => c.id === id ? { ...c, title: c.title === 'New chat' ? v.slice(0,60) : c.title, msgs: [...c.msgs, ...pair] } : c));
     } catch (e) {
-      setText(v); setError(controller.signal.aborted ? 'Reply stopped. Reopen the conversation to check saved messages.' : e.message);
+      setText(draft => draft || v);
+      setError(controller.signal.aborted ? 'Reply stopped. Reopen the conversation to check saved messages.' : e.message);
     } finally { active.current = null; setTyping(null); }
   };
-  const onKey = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  const onKey = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !active.current) { e.preventDefault(); send(); } };
   const newChat = () => { if (active.current || loading) return; setCur(null); setText(''); setError(''); setOpen(false); ta.current?.focus(); };
   const pick = async (id) => {
     if (active.current || loading) return;

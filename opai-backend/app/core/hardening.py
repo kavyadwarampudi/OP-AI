@@ -50,7 +50,10 @@ class Harden:
 
         cl = raw.get(b"content-length", b"")
         try:
-            if cl.isdigit() and int(cl) > MAX_BODY:
+            # KARNA embeds a 5 MiB file as base64 in JSON. Keep other routes at 3 MiB.
+            upload = scope["method"] == "POST" and scope["path"] == "/karna/knowledge"
+            limit = 7 * 1024 * 1024 if upload else MAX_BODY
+            if cl.isdigit() and int(cl) > limit:
                 await JSONResponse({"detail": "Request is too large.", "request_id": rid}, status_code=413)(scope, receive, out)
             else:
                 await self.app(scope, receive, out)
