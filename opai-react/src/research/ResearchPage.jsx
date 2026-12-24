@@ -1,3 +1,4 @@
+import ShaderBg from '../menu/ShaderBg.jsx';
 import { useEffect, useRef, useState } from 'react';
 import '../shared/page.css';
 import './research.css';
@@ -22,7 +23,7 @@ export default function ResearchPage(){
  async function importFile(f){if(!f||!draft)return;await run(async()=>{if(f.size>2*1024*1024)throw new Error('Use a file of at most 2 MB.');const content=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Could not read file.'));reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(f);});const r=await api('/research/extract',{method:'POST',body:{filename:f.name,content}});if(valid()){setDraft(x=>({...x,excerpt:r.text,title:x.title||f.name.replace(/\.[^.]+$/,'')}));setNotice(r.truncated?'Excerpt truncated to processing limit. Check the original paper.':'Readable excerpt imported. Save paper to keep it.');}});}
  useEffect(()=>{if(tab!=='mentors'||!access?.available)return;let active=true;setMentorBusy(true);setMentorError('');setShown([]);const timer=setTimeout(()=>{api('/research/professors?'+new URLSearchParams({area,q:query})).then(r=>{if(active&&valid())setShown(r.results);}).catch(e=>{if(active&&valid())setMentorError(e.message);}).finally(()=>{if(active&&valid())setMentorBusy(false);});},250);return()=>{active=false;clearTimeout(timer);};},[tab,area,query,access?.available]);
  const papers=w?.papers||[];
- return <div className="pg-page research-page"><div className="pg-bg" aria-hidden="true"><i/><i/><i/></div><main className="pg-wrap">
+ return <div className="pg-page research-page"><div className="pg-bg" aria-hidden="true"><ShaderBg /></div><main className="pg-wrap">
  <header className="pg-top"><a className="pg-back" href="/menu">← Menu</a><div className="pg-title">Research Studio<span>OPAI · Research intelligence</span></div><ThemeToggle/></header>
  <div className="pg-hero"><h1>From curiosity to contribution.</h1><p className="pg-lede">Build a private literature library, compare evidence and plan your next research milestone with KARNA.</p></div>
  <nav className="rs-tabs" aria-label="Research sections">{Object.entries({library:'Paper library',matrix:'Literature matrix',ai:'KARNA research',plan:'Publication plan',mentors:'Professor discovery'}).map(([k,t])=><button key={k} className={'pg-btn '+(tab===k?'':'ghost')} aria-pressed={tab===k} disabled={busy} onClick={()=>setTab(k)}>{t}</button>)}</nav>

@@ -10,7 +10,7 @@ export async function stream(path, body, onDelta, signal) {
   const deadline = AbortSignal.timeout(180000);
   const res = await fetch(`${BASE}${path}`, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-    body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+    body: JSON.stringify(body), signal: signal && AbortSignal.any ? AbortSignal.any([signal, deadline]) : signal || deadline,
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));

@@ -1,3 +1,4 @@
+import ShaderBg from '../menu/ShaderBg.jsx';
 import '../shared/page.css';
 import './legal.css';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -11,7 +12,7 @@ const CONTACT = 'tiruvenkatesh123@gmail.com';
 export default function PrivacyPage() {
   return (
     <div className="pg-page">
-      <div className="pg-bg" aria-hidden="true"><i /><i /><i /></div>
+      <div className="pg-bg" aria-hidden="true"><ShaderBg /></div>
       <div className="pg-wrap lg">
         <div className="lg-top">
           <a href="/" className="lg-back">&larr; OPAI</a>

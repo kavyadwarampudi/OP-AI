@@ -1,3 +1,4 @@
+import ShaderBg from '../menu/ShaderBg.jsx';
 import { useEffect, useRef, useState } from 'react';
 import '../shared/page.css';
 import './radar.css';
@@ -49,7 +50,7 @@ export default function RadarPage() {
   }
   const visible = valid() ? data : null;
   return <div className="pg-page radar-page">
-    <div className="pg-bg" aria-hidden="true"><i/><i/><i/></div>
+    <div className="pg-bg" aria-hidden="true"><ShaderBg /></div>
     <main className="pg-wrap">
       <header className="pg-top"><a className="pg-back" href="/menu">← Menu</a><div className="pg-title">Opportunity Radar<span>OPAI · Career intelligence</span></div><ThemeToggle/></header>
       <div className="pg-hero"><h1>Find your next opportunity.</h1><p className="pg-lede">Explore programs, competitions and hackathons from the OPAI catalog. Match interests and optionally use your saved resume to find relevant entries.</p></div>

@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rl-bg i:nth-child(2){width:480px;height:480px;right:-140px;top:30%;background:var(--b2);animation-duration:29s}
 .rl-bg i:nth-child(3){width:440px;height:440px;left:35%;bottom:-200px;background:var(--b3);animation-duration:33s}
 @keyframes rl-drift{to{transform:translate(40px,-30px) scale(1.12)}}
-.rl-wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) clamp(16px,4vw,40px) calc(72px + env(safe-area-inset-bottom,0px))}
+.rl-wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) clamp(16px,4vw,40px) calc(72px + env(safe-area-inset-bottom,0px))}
 .rl-page a:focus-visible,.rl-page button:focus-visible,.rl-page input:focus-visible,.rl-page select:focus-visible,.rl-page textarea:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:10px}
 
 /* top bar */

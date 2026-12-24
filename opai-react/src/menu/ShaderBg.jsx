@@ -13,53 +13,17 @@ precision mediump float;
 #endif
 varying vec2 v_uv;
 uniform float u_time;uniform vec2 u_res;uniform vec2 u_pointer;uniform float u_dark;
-vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
-vec2 mod289(vec2 x){return x-floor(x*(1./289.))*289.;}
-vec3 permute(vec3 x){return mod289(((x*34.)+1.)*x);}
-float snoise(vec2 v){
-  const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);
-  vec2 i=floor(v+dot(v,C.yy));vec2 x0=v-i+dot(i,C.xx);
-  vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);
-  vec4 x12=x0.xyxy+C.xxzz;x12.xy-=i1;i=mod289(i);
-  vec3 p=permute(permute(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.));
-  vec3 m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.);
-  m=m*m;m=m*m;
-  vec3 x=2.*fract(p*C.www)-1.;vec3 h=abs(x)-.5;vec3 ox=floor(x+.5);vec3 a0=x-ox;
-  m*=1.79284291400159-.85373472095314*(a0*a0+h*h);
-  vec3 g;g.x=a0.x*x0.x+h.x*x0.y;g.yz=a0.yz*x12.xz+h.yz*x12.yw;
-  return 130.*dot(m,g);
-}
-float fbm(vec2 p){float v=0.;float a=.5;mat2 rot=mat2(.8,.6,-.6,.8);
-  for(int i=0;i<4;i++){v+=a*snoise(p);p=rot*p*1.9+vec2(1.7,9.2);a*=.5;}return v;}
-float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+/* OPAI ribbons: thin light strands that drift and lift toward the pointer */
 void main(){
-  vec2 uv=v_uv;float aspect=u_res.x/max(u_res.y,1.);
-  vec2 p=(uv-.5)*vec2(aspect,1.);vec2 ptr=(u_pointer-.5)*vec2(aspect,1.);
-  float t=u_time*.22;
-  vec2 q=vec2(fbm(p*1.05+vec2(t,t*.7)),fbm(p*1.05+vec2(-t*.65,t*.85)));
-  vec2 r=vec2(fbm(p*1.35+q*1.15+vec2(1.7,9.2)+t*.4),fbm(p*1.35+q*1.15+vec2(8.3,2.8)-t*.35));
-  float flow=fbm(p*1.2+r*.95);
-  float wave=.5+.5*sin(flow*5.2+p.x*1.6-p.y*1.1-t*1.6);
-  float ribbon=smoothstep(.25,.92,wave)*.32;
-  vec3 l_base=vec3(.980,.962,.938),l_peach=vec3(.945,.725,.525),l_lav=vec3(.815,.800,.945),l_rose=vec3(.940,.790,.885),l_gold=vec3(.995,.885,.735);
-  vec3 d_base=vec3(.088,.062,.052),d_peach=vec3(.490,.205,.110),d_lav=vec3(.180,.165,.340),d_rose=vec3(.310,.155,.235),d_gold=vec3(.580,.310,.180);
-  vec3 base=mix(l_base,d_base,u_dark),peach=mix(l_peach,d_peach,u_dark),lav=mix(l_lav,d_lav,u_dark),rose=mix(l_rose,d_rose,u_dark),gold=mix(l_gold,d_gold,u_dark);
-  float wPeach=smoothstep(.68,-.50,uv.x+flow*.34-.12);
-  float wLav=smoothstep(.28,1.02,uv.x+r.x*.28);
-  float wRose=clamp(smoothstep(.62,-.10,uv.y+r.y*.26)*(1.-abs(uv.x-.5)*1.25),0.,1.);
-  vec3 col=base;
-  col=mix(col,peach,wPeach*(.78+.16*flow));
-  col=mix(col,lav,wLav*(.74-.12*flow));
-  col=mix(col,rose,wRose*.55);
-  col=mix(col,gold,ribbon*(.55+.45*wPeach));
-  float d=length(p-ptr);float glow=exp(-d*d*3.2);
-  float ripple=sin(d*14.-u_time*2.4)*exp(-d*3.5)*.025;
-  vec3 tint=mix(vec3(1.,.94,.84),vec3(.95,.58,.38),u_dark);
-  col+=tint*(glow*mix(.22,.18,u_dark)+ripple);
-  col+=(hash12(gl_FragCoord.xy+fract(u_time)*120.)-.5)*.024;
-  float vig=smoothstep(1.2,.35,length(uv-.5)*1.35);
-  col*=mix(.93,1.,vig);
-  gl_FragColor=vec4(clamp(col,0.,1.),1.);
+  vec2 uv=v_uv;float x=uv.x*u_res.x/max(u_res.y,1.),s=u_time*.14;
+  vec3 col=mix(vec3(.976,.966,.950),vec3(.075,.062,.058),u_dark);
+  float dx=uv.x-u_pointer.x;float lift=.09*exp(-12.*dx*dx)*(u_pointer.y-.3);
+  for(int i=0;i<5;i++){float k=float(i);
+    float q=abs(uv.y-(.08+k*.045+lift+.085*sin(x*1.5+s+k*.75)+.04*sin(x*3.1-s*1.4+k*1.9)));
+    vec3 c=mix(vec3(.95,.55,.30),vec3(.45,.38,.92),clamp(uv.x+.12*sin(s+k),0.,1.));
+    col=mix(col,c,(1.-smoothstep(0.,.005,q))*.34+exp(-q*20.)*.085);}
+  col=mix(col,vec3(.30,.68,.64),exp(-3.2*length((uv-vec2(.92,1.02))*vec2(1.4,1.)))*.20);
+  gl_FragColor=vec4(col,1.);
 }`;
 
 export default function ShaderBg() {

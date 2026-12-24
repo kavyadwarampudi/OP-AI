@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { registerServiceWorker } from './lib/serviceWorker.js';
 import { supabase } from './lib/supabase.js';
 import { adoptUser, watchSession } from './lib/session.js';
+import AppNav from './shared/AppNav.jsx';
 import { startCloudSync } from './lib/cloudSync.js';
 
 /* ONE html file (index.html) for the whole app. Every page is a .jsx component.
@@ -86,6 +87,9 @@ document.title = title;
    token on every request, so this guard is for experience, not security. */
 const PUBLIC = new Set(['/', '/login', '/signup', '/privacy', '/terms', '/pricing']);
 
+/* Pages with their own navigation (or none needed). */
+const NO_NAV = new Set(['/', '/login', '/signup', '/menu', '/karna', '/admin', '/gmail/callback']);
+
 /* Mounts only once the lazy page has loaded and rendered (it sits inside <Suspense>), then tells the loading screen it may leave. */
 function Ready() {
   useEffect(() => { requestAnimationFrame(() => requestAnimationFrame(() => window.__opaiReady?.())); }, []);
@@ -111,6 +115,7 @@ async function boot() {
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <Suspense fallback={null}>
+        {!NO_NAV.has(path) && !publicPassport && <AppNav path={path} />}
         <Page />
         <Ready />
       </Suspense>

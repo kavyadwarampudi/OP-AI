@@ -1,3 +1,4 @@
+import ShaderBg from '../menu/ShaderBg.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import '../shared/page.css';
 import './graph.css';
@@ -17,7 +18,7 @@ export default function GraphPage(){
  const visible=nodes.filter(n=>(kind==='all'||n.kind===kind)&&n.label.toLowerCase().includes(query.toLowerCase()));
  function refresh(){setBusy(true);setError('');setGraph(null);setAccess(null);setVersion(v=>v+1);}
  function exportGraph(){if(!graph)return;const url=URL.createObjectURL(new Blob([JSON.stringify(graph,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='opai-private-knowledge-graph.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- return <div className="pg-page kg-page"><div className="pg-bg" aria-hidden="true"><i/><i/><i/></div><main className="pg-wrap">
+ return <div className="pg-page kg-page"><div className="pg-bg" aria-hidden="true"><ShaderBg /></div><main className="pg-wrap">
  <header className="pg-top"><a className="pg-back" href="/menu">← Menu</a><div className="pg-title">Knowledge Graph<span>KARNA · Private intelligence</span></div><ThemeToggle/></header>
  <div className="pg-hero"><h1>See how your world connects.</h1><p className="pg-lede">Explore relationships across your saved OPAI workspace. Every connection has a visible source.</p></div>
  <p className="kg-private">Private by default · No external AI requests to build your graph</p>

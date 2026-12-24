@@ -2,15 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const src = path => readFileSync(new URL('../src/'+path, import.meta.url),'utf8');
-test('the three menu items navigate to registered pages, without green readiness ticks', () => {
+test('removed workspaces are not in the menu and old links go to the menu, without green readiness ticks', () => {
   const menu = src('menu/MenuNav.jsx');
-  const page = src('menu/MenuPage.jsx');
   const routes = src('main.jsx');
-  for (const [id, href] of [['graph','/knowledge-graph'],['research','/research'],['radar','/radar']]) {
-    assert.match(menu, new RegExp(`id: '${id}'.*href: '${href}'`));
-    assert.ok(page.match(/const LIVE = new Set\((.*?)\);/s)?.[1].includes(`'${id}'`));
-    assert.ok(routes.includes(`'${href}': { Page:`));
+  for (const href of ['/knowledge-graph', '/research', '/radar']) {
+    assert.ok(!menu.includes(`href: '${href}'`));
+    assert.ok(routes.includes(`'${href}'`));
   }
+  assert.ok(routes.includes("window.location.replace('/menu')"));
   assert.ok(!menu.includes('mnav-ready'));
   assert.ok(!src('menu/menuNav.css').includes('.mnav-ready'));
 });

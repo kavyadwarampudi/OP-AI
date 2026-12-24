@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .im-bg i:nth-child(2){width:480px;height:480px;right:-140px;top:30%;background:var(--b2);animation-duration:29s}
 .im-bg i:nth-child(3){width:440px;height:440px;left:35%;bottom:-200px;background:var(--b3);animation-duration:33s}
 @keyframes im-drift{to{transform:translate(40px,-30px) scale(1.12)}}
-.im-wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) clamp(16px,4vw,40px) calc(72px + env(safe-area-inset-bottom,0px))}
+.im-wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) clamp(16px,4vw,40px) calc(72px + env(safe-area-inset-bottom,0px))}
 .im-page a:focus-visible,.im-page button:focus-visible,.im-page input:focus-visible,.im-page select:focus-visible,.im-page textarea:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:10px}
 
 /* top bar */
