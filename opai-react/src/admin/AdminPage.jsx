@@ -5,7 +5,6 @@ import ThemeToggle from '../components/ThemeToggle.jsx';
 import '../shared/page.css';
 import './admin.css';
 import MembershipControls from './MembershipControls.jsx';
-import ManualPaymentControls from './ManualPaymentControls.jsx';
 
 initTheme();
 const number = new Intl.NumberFormat('en-IN');
@@ -49,7 +48,7 @@ export default function AdminPage() {
     {error && <section className="pg-card" role="alert"><h2>Overview unavailable</h2><p>{error}</p><p>No administrative data was loaded.</p></section>}
     {data && <><p className="op-admin-muted">Snapshot: {new Date(data.as_of).toLocaleString()} · reporting periods in UTC</p>
       <section className="op-admin-grid" aria-label="Recorded usage metrics">{metrics.map(([key,label,note]) => <article className="pg-card op-admin-stat" key={key}><h3>{label}</h3><strong>{display(key,data.metrics[key])}</strong><p>{note}</p></article>)}</section>
-      <MembershipControls key={refresh}/><ManualPaymentControls key={`pay-${refresh}`}/>
+      <MembershipControls key={refresh}/>
       <section className="pg-card op-admin-next"><h2>Not connected yet</h2><p>Automated checkout, revenue aggregates, provider API cost, feedback and error aggregates are not currently measured by this console. No estimated or fabricated values are displayed.</p><p>For backend errors, use your Render logs. For frontend deployments, use Vercel.</p></section>
       <p className="op-admin-muted">Counts reflect retained database records, not lifetime activity. No private messages, resumes, email addresses, tokens or file URLs are exposed.</p></>}
   </main>;

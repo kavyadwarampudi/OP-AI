@@ -38,7 +38,7 @@ export default function DailyBriefing({ day }) {
       </div>
       <p className="pg-sub">Your day, organized from your saved workspace. No external AI calls.</p>
       {error && <p className="db-notice" role="alert">{error} <button type="button" className="pg-btn ghost" disabled={busy} onClick={refresh}>Retry</button></p>}
-      {available === false && <p className="db-notice">Briefing is currently unavailable. It is a Pro / Pro+ feature when membership enforcement is enabled. <a href="/membership">View membership</a></p>}
+      {available === false && <p className="db-notice">Briefing is currently unavailable. It is a Pro / Pro+ feature when membership enforcement is enabled.</p>}
       {!data && available !== false && !error && <p className="db-notice">{busy ? 'Reading your saved exams, projects and career goals…' : 'Generate a private snapshot of your priorities. Recently edited records may need a moment to sync before refreshing.'}</p>}
       {data && <div className="db-body" aria-live="polite">
         <div className="db-stats">

@@ -126,7 +126,7 @@ export default function SecondBrain({ selected = [], onApply, onClose }) {
 
         {!loaded && !error && <p role="status">Loading your workspace…</p>}
         {!loaded && error && <button type="button" onClick={() => setAttempt(n => n + 1)}>Try again</button>}
-        {loaded && !available && <p>Context is unavailable on your current membership or deployment. You can still manage your saved notes. <a href="/membership">View membership</a>.</p>}
+        {loaded && !available && <p>Context is unavailable on your current membership or deployment. You can still manage your saved notes.</p>}
 
         <h3>Personal memory</h3>
         <label htmlFor="sb-note">Goals, preferences and useful facts (first {CHAT_LIMIT.toLocaleString()} characters used in chat; do not enter secrets)</label>
