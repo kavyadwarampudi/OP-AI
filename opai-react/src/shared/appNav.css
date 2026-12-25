@@ -10,3 +10,5 @@ html[data-theme=light] .appnav{--f:#1B1917;--b:rgba(250,246,240,.9);--l:rgba(27,
 @media(max-width:700px){.appnav{flex-wrap:wrap;gap:8px}.appnav-brand{margin-right:auto}.appnav nav{order:3;flex-basis:100%;justify-content:flex-start}}
 @media print{.appnav{display:none}}
 .appnav~* .pg-back{display:none}
+.appnav~* .pg-title,
+.appnav~* .hk-title{align-items:flex-start}
