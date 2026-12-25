@@ -12,3 +12,5 @@ html[data-theme=light] .appnav{--f:#1B1917;--b:rgba(250,246,240,.9);--l:rgba(27,
 .appnav~* .pg-back{display:none}
 .appnav~* .pg-title,
 .appnav~* .hk-title{align-items:flex-start}
+.appnav~* .im-back{display:none}
+.appnav~* .im-title{align-items:flex-start}
