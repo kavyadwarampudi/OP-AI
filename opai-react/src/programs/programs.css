@@ -146,3 +146,4 @@ html:root .pg-chip.open{color:#fff}
 @media (prefers-reduced-motion:reduce){.pg-bg i,.bar{animation:none}html{scroll-behavior:auto}.pg-go,.pg-track,.pg-back,.pg-tips summary::after{transition:none}}
 
 .pg-chip{border-radius:12px 3px 12px 3px}
+.pg-rib-wrap{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
