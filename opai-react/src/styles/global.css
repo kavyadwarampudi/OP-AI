@@ -275,3 +275,4 @@ header.nav .bar{background:rgba(255,255,255,.9);backdrop-filter:blur(16px);borde
 .beacon,.tagpill i{display:none}
 .badge,.chip,.tagpill{border-radius:12px 3px 12px 3px}
 .tagpill{background:var(--as,#FFF1DE);color:var(--ac,#92510E)}
+.proof{color:var(--ink2)}
